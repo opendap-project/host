@@ -69,7 +69,7 @@ The emulator takes the image from `ODAP_IMAGE`, else from a blackbird-os checkou
 ## Layout
 
 - `Cargo.toml`, `build.rs`, `src/`, `tests/` — the crate of the `opendap` binary
-- [`../crates/`](../crates) — the library crates, shared with OpenDAP Desktop; the Cargo workspace (`Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `check.toml`) is at the root of `host`, layered as the [Rust crate architecture](https://github.com/opendap-project/blackbird/blob/main/system/docs/specs/rust-crate-architecture.md) sets out
+- `../model/`, `../core/`, `../command/`, `../platform/`, `../transports/` — the library crates, shared with OpenDAP Desktop; the Cargo workspace (`Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `check.toml`) is at the root of `host`, layered as the [Rust crate architecture](https://github.com/opendap-project/blackbird/blob/main/system/docs/specs/rust-crate-architecture.md) sets out
 - `templates/` — project templates the CLI generates
 - `docs/` — requirements and the [CLI spec](docs/specs/opendap-cli.md)
 
@@ -77,12 +77,12 @@ The emulator takes the image from `ODAP_IMAGE`, else from a blackbird-os checkou
 
 | Crate | Folder | Layer | Contents |
 |---|---|---|---|
-| `opendap-host-model` | `crates/model/` | Domain model | Types and schema IDs: devices, targets, virtual T1 instances, exec results, captures, input events, findings, error codes and errors as data |
-| `opendap-host-core` | `crates/core/` | Application core | Use cases (resolve a target, list devices, list, get, start and stop the virtual T1, exec, capture the screen, send input, doctor) written against ports: `VmProvider`, `VmBackend`, `DeviceTransport`, `ScreenSource`, `InputSink`, `HostProbe`, `Clock`. The `contract` feature exposes one test suite per port |
-| `opendap-host-transports-emulator` | `crates/transports/emulator/` | Adapter | Virtual devices through virtual-devices' `odap-vdev`, discovery of its checkout, and their `doctor` checks |
-| `opendap-host-transports-ssh` | `crates/transports/ssh/` | Adapter | Commands over SSH, each argument quoted for the remote shell |
-| `opendap-host-platform` | `crates/platform/` | Adapter | Program lookup, the system clock and the host's `doctor` checks (platform, programs, QEMU) |
-| `opendap-host-command` | `crates/command/` | Interface | Conventions of the toolkit CLIs: output modes, the error envelope, exit codes, command metadata, agent detection |
+| `opendap-host-model` | `model/` | Domain model | Types and schema IDs: devices, targets, virtual T1 instances, exec results, captures, input events, findings, error codes and errors as data |
+| `opendap-host-core` | `core/` | Application core | Use cases (resolve a target, list devices, list, get, start and stop the virtual T1, exec, capture the screen, send input, doctor) written against ports: `VmProvider`, `VmBackend`, `DeviceTransport`, `ScreenSource`, `InputSink`, `HostProbe`, `Clock`. The `contract` feature exposes one test suite per port |
+| `opendap-host-transports-emulator` | `transports/emulator/` | Adapter | Virtual devices through virtual-devices' `odap-vdev`, discovery of its checkout, and their `doctor` checks |
+| `opendap-host-transports-ssh` | `transports/ssh/` | Adapter | Commands over SSH, each argument quoted for the remote shell |
+| `opendap-host-platform` | `platform/` | Adapter | Program lookup, the system clock and the host's `doctor` checks (platform, programs, QEMU) |
+| `opendap-host-command` | `command/` | Interface | Conventions of the toolkit CLIs: output modes, the error envelope, exit codes, command metadata, agent detection |
 | `opendap-host-cli` | `cli/` | Interface | The `opendap` binary: the command tree, command metadata (`src/meta.rs`), wiring of the adapters into the core, rendering |
 
 Dependencies point inward only: the model depends on no other crate here; the core on the model; adapters on the core and the model (the transports also use `opendap-host-platform` to find programs); the interface crates on everything above. The model and the core do no I/O and hold no platform code. Platform-specific code lives in the adapters, which support POSIX hosts.
