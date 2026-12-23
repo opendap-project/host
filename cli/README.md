@@ -69,7 +69,7 @@ The emulator takes the image from `ODAP_IMAGE`, else from a blackbird-os checkou
 ## Layout
 
 - `Cargo.toml`, `build.rs`, `src/`, `tests/` — the crate of the `opendap` binary
-- `../model/`, `../core/`, `../command/`, `../platform/`, `../transports/` — the library crates, shared with OpenDAP Desktop; the Cargo workspace (`Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `check.toml`) is at the root of `host`, layered as the [Rust crate architecture](https://github.com/opendap-project/blackbird/blob/main/system/docs/specs/rust-crate-architecture.md) sets out
+- `../model/`, `../core/`, `../command/`, `../platform/`, `../transports/` — the library crates, shared with OpenDAP Desktop; the Cargo workspace (`Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `check.toml`) is at the root of `host`, layered as the [Rust crate architecture](https://github.com/opendap-project/blackbird/blob/main/docs/specs/rust-crate-architecture.md) sets out
 - `templates/` — project templates the CLI generates
 - `docs/` — requirements and the [CLI spec](docs/specs/opendap-cli.md)
 
