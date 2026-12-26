@@ -1,6 +1,6 @@
 [package]
 name = "opendap-host-transports-emulator"
-description = "Virtual device adapter of the opendap CLI: virtual-devices odap-vdev and workspace discovery"
+description = "Virtual device adapter of the opendap CLI: blackbird emulator odap-vdev and workspace discovery"
 license = "MPL-2.0"
 version.workspace = true
 edition.workspace = true

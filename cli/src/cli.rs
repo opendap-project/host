@@ -63,7 +63,7 @@ pub struct Global {
 pub enum Command {
     /// Version details
     Version,
-    /// Check the host: platform, tools, QEMU for the emulator, the virtual-devices checkout, the dev SSH key, the image
+    /// Check the host: platform, tools, QEMU for the emulator, the blackbird checkout (its emulator), the dev SSH key, the image
     Doctor,
     /// Machine-readable description of every command, or of one
     Schema {

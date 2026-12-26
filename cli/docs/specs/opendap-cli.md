@@ -32,7 +32,7 @@ The full conventions are in [Appendix A](#appendix-a-shared-conventions): gramma
   - SSH, over the network or over USB networking from the main USB-C in gadget mode.
   - Serial console, over the same USB-C path (BRD-039).
   - rockusb, for MaskROM flashing.
-  - The virtual devices of a virtual-devices checkout, through its tool `odap-vdev` (status as JSON, lifecycle, management link, screen and input).
+  - The virtual devices of a blackbird checkout (its emulator), through its tool `odap-vdev` (status as JSON, lifecycle, management link, screen and input).
 - **No host daemon in v0.** Each invocation talks to the device directly.
 
 ## 4. Installer
@@ -129,7 +129,7 @@ Canonical form first, then the ADB-style shortcut where one exists.
 
 | Command | What it does |
 |---|---|
-| `doctor` | Checks the host for the CLI's own work: binary and plugins, USB permissions, transports, SSH keys, QEMU and the virtual-devices checkout for the emulator. Every finding has a severity and a fix, plus `--json` and `--report`. Maintainer tools (Lima, KiCad, FreeCAD, Blender, pre-commit) are toolkit-host's |
+| `doctor` | Checks the host for the CLI's own work: binary and plugins, USB permissions, transports, SSH keys, QEMU and the blackbird checkout (its emulator) for the emulator. Every finding has a severity and a fix, plus `--json` and `--report`. Maintainer tools (Lima, KiCad, FreeCAD, Blender, pre-commit) are toolkit-host's |
 | `self update` / `self uninstall` / `self alias` | Same behavior as the installer, using its receipt |
 | `cli search "<task>"`, `schema [<command>]`, `tools`, `help errors [<code>]` | Discovery for agents and humans, generated from command metadata |
 | `mcp serve` | MCP server over stdio, with a small tool set: search, describe, run, plus `device_list` and `doctor` |
@@ -148,7 +148,7 @@ What the platform's maintainers use lives in the toolkit repositories, as tools 
 | Fab packages, mechanical exports | `fab-package.sh`, `freecad_export.py` | toolkit-hardware |
 | Verification | in progress | toolkit-verify |
 
-The emulator is run by virtual-devices' `odap-vdev`; the CLI targets its devices as `vm:<name>`.
+Virtual devices are run by the emulator's `odap-vdev` (blackbird `emulator/`); the CLI targets its devices as `vm:<name>`.
 
 ## 6. Release
 

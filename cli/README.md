@@ -11,7 +11,7 @@ A first slice of the [CLI spec](docs/specs/opendap-cli.md) is implemented. It wo
 | Command | What it does |
 |---|---|
 | `version` | Version, commit, build target and model schema IDs |
-| `doctor` | Checks the host platform, `ssh` and `python3`, QEMU, the virtual-devices checkout, the development SSH key and the virtual device's image. Exits 1 when any check is an error |
+| `doctor` | Checks the host platform, `ssh` and `python3`, QEMU, the blackbird checkout (its emulator), the development SSH key and the virtual device's image. Exits 1 when any check is an error |
 | `schema [<command>]` | Command metadata as JSON: arguments, flags, category, idempotency, output schema, error codes, examples |
 | `vm list`, `vm get [<name>]` | The virtual T1 instance, its state (`stopped`, `booting`, `running`) and endpoints |
 | `vm start [<name>]`, `vm stop [<name>]` | Boots the virtual T1 and waits until SSH answers (`--detach` returns at once, `--wait-timeout` defaults to `180s`); stops it. Both are idempotent |
@@ -54,7 +54,7 @@ opendap vm stop
 
 Virtual devices run from the emulator, the `emulator/` folder of a blackbird checkout, through its tool `odap-vdev` (status as JSON, lifecycle, management link, screen and input). The CLI finds it under `$ODAP_BLACKBIRD_DIR`, or under the workspace's `blackbird` row in `repos.tsv` above the current directory.
 
-The emulator takes the image from `ODAP_IMAGE`, else from a blackbird-os checkout's build when there is one, else from `~/.local/share/opendap/images/blackbird-os-qemu.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
+The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-qemu.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
 
 ### Shared conventions
 
@@ -79,7 +79,7 @@ The emulator takes the image from `ODAP_IMAGE`, else from a blackbird-os checkou
 |---|---|---|---|
 | `opendap-host-model` | `model/` | Domain model | Types and schema IDs: devices, targets, virtual T1 instances, exec results, captures, input events, findings, error codes and errors as data |
 | `opendap-host-core` | `core/` | Application core | Use cases (resolve a target, list devices, list, get, start and stop the virtual T1, exec, capture the screen, send input, doctor) written against ports: `VmProvider`, `VmBackend`, `DeviceTransport`, `ScreenSource`, `InputSink`, `HostProbe`, `Clock`. The `contract` feature exposes one test suite per port |
-| `opendap-host-transports-emulator` | `transports/emulator/` | Adapter | Virtual devices through virtual-devices' `odap-vdev`, discovery of its checkout, and their `doctor` checks |
+| `opendap-host-transports-emulator` | `transports/emulator/` | Adapter | Virtual devices through the emulator's `odap-vdev` (blackbird `emulator/`), discovery of its checkout, and their `doctor` checks |
 | `opendap-host-transports-ssh` | `transports/ssh/` | Adapter | Commands over SSH, each argument quoted for the remote shell |
 | `opendap-host-platform` | `platform/` | Adapter | Program lookup, the system clock and the host's `doctor` checks (platform, programs, QEMU) |
 | `opendap-host-command` | `command/` | Interface | Conventions of the toolkit CLIs: output modes, the error envelope, exit codes, command metadata, agent detection |

@@ -1,4 +1,4 @@
-//! Virtual device adapter of the `opendap` CLI: drives the virtual devices of a virtual-devices
+//! Virtual device adapter of the `opendap` CLI: drives the virtual devices of the blackbird
 //! checkout through its documented tool, `odap-vdev` (status as JSON, lifecycle, the management
 //! link, screen and input), never through its files (RFC 0008). It manages one instance,
 //! `vm:default`, and implements the core's [`VmProvider`], [`VmBackend`], [`ScreenSource`],
@@ -53,7 +53,7 @@ impl VmProvider for LocalVms {
 }
 
 /// The virtual device of one checkout, whatever the workspace says: for tools that ship inside
-/// virtual-devices itself (its simulator window).
+/// the emulator itself (its simulator window).
 #[derive(Debug, Clone)]
 pub struct Checkout(pub PathBuf);
 
@@ -64,7 +64,7 @@ impl VmProvider for Checkout {
     }
 }
 
-/// A virtual device, run by a virtual-devices checkout.
+/// A virtual device, run by a blackbird checkout (its emulator).
 #[derive(Debug, Clone)]
 pub struct VirtualDevice {
     pub vd_dir: PathBuf,
@@ -413,12 +413,18 @@ impl HostProbe for CheckoutProbe {
             Ok(dir) => checkout_findings(&VirtualDevice { vd_dir: dir }),
             Err(e) => {
                 let skip = |id: &str, title: &str| {
-                    finding(id, title, Status::Skip, "no virtual-devices checkout", None)
+                    finding(
+                        id,
+                        title,
+                        Status::Skip,
+                        "no blackbird checkout with an emulator",
+                        None,
+                    )
                 };
                 vec![
                     finding(
                         "workspace.virtual_devices",
-                        "virtual-devices checkout",
+                        "blackbird emulator checkout",
                         Status::Error,
                         e.message,
                         Some(Fix::describe(format!(
@@ -438,7 +444,7 @@ fn checkout_findings(vm: &VirtualDevice) -> Vec<Finding> {
     let st = vm.status();
     let mut out = vec![finding(
         "workspace.virtual_devices",
-        "virtual-devices checkout",
+        "blackbird emulator checkout",
         Status::Ok,
         vm.vd_dir.display().to_string(),
         None,
@@ -518,7 +524,7 @@ mod tests {
         }
     }
 
-    /// A virtual-devices checkout whose odap-vdev reports a stopped device with no image.
+    /// A blackbird checkout whose odap-vdev reports a stopped device with no image.
     fn checkout(name: &str) -> (Tmp, VirtualDevice) {
         let p = std::env::temp_dir().join(format!("opendap-vm-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&p);

@@ -54,6 +54,6 @@ pub struct VmInfo {
     pub endpoints: Endpoints,
     pub image: ImageInfo,
     pub console_log: String,
-    /// The virtual-devices checkout that runs it.
+    /// The blackbird checkout whose emulator runs it.
     pub runner_dir: String,
 }

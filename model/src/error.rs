@@ -82,7 +82,7 @@ codes! {
         "QEMU did not exit in time after the stop request.",
         "Retry `opendap vm stop`.");
     WORKSPACE_NOT_FOUND = ("workspace.not_found", exit::PRECONDITION, false,
-        "The virtual-devices checkout that runs virtual devices was not found.",
+        "The blackbird checkout whose emulator runs virtual devices was not found.",
         "Run from inside the OpenDAP workspace, or set ODAP_BLACKBIRD_DIR to the blackbird checkout.");
     HOST_TOOL_MISSING = ("host.tool_missing", exit::PRECONDITION, false,
         "A host program the command needs is not installed.",

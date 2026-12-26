@@ -135,7 +135,7 @@ impl VmBackend for FakeVm {
     }
 }
 
-/// Hands out one [`FakeVm`], or fails like a host without blackbird-os.
+/// Hands out one [`FakeVm`], or fails like a host without a blackbird checkout.
 pub struct FakeProvider {
     pub vm: FakeVm,
     pub missing: bool,
@@ -172,7 +172,7 @@ impl VmProvider for FakeProvider {
         if self.missing {
             Err(Error::new(
                 &codes::WORKSPACE_NOT_FOUND,
-                "no public/virtual-devices found above /",
+                "no blackbird checkout with an emulator found above /",
             ))
         } else {
             Ok(self.vm.clone())
