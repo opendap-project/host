@@ -4,5 +4,5 @@ OpenDAP Desktop: the desktop app for everything you can do with an OpenDAP, from
 
 ## Working here
 
-- Requirements are edited in `docs/requirements/requirements.toml`; `docs/requirements/README.md` is rendered from it with `odapkit req render` and never edited by hand.
+- Requirements are edited in `docs/requirements/requirements.toml`; `docs/requirements/README.md` is rendered from it with `odw req render` and never edited by hand.
 - Do not duplicate logic the `opendap` CLI already has: both build on one shared core and domain model.

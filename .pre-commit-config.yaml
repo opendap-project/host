@@ -30,8 +30,8 @@ repos:
     hooks:
       # The requirements README is rendered from requirements.toml and checked.
       - id: requirements-current-cli
-        name: cli requirements README rendered (odapkit req render --check)
-        entry: sh -c 'cd cli && odapkit req render docs/requirements/requirements.toml --check'
+        name: cli requirements README rendered (odw req render --check)
+        entry: sh -c 'cd cli && odw req render docs/requirements/requirements.toml --check'
         language: system
         pass_filenames: false
         files: ^cli/docs/requirements/
@@ -40,8 +40,8 @@ repos:
     hooks:
       # The requirements README is rendered from requirements.toml and checked.
       - id: requirements-current-desktop
-        name: desktop requirements README rendered (odapkit req render --check)
-        entry: sh -c 'cd desktop && odapkit req render docs/requirements/requirements.toml --check'
+        name: desktop requirements README rendered (odw req render --check)
+        entry: sh -c 'cd desktop && odw req render docs/requirements/requirements.toml --check'
         language: system
         pass_filenames: false
         files: ^desktop/docs/requirements/
