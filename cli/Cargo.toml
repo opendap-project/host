@@ -36,6 +36,7 @@ opendap-host-develop.workspace = true
 opendap-host-platform.workspace = true
 opendap-host-transports-ssh.workspace = true
 opendap-host-transports-emulator.workspace = true
+odw-dispatch.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -1,36 +1,59 @@
-//! External subcommands (spec §2, the cargo and git pattern): `opendap <tool> …` runs the
-//! `opendap-<tool>` plugin beside the `opendap` binary, else on PATH, with the global flags given
-//! before the command passed on.
+//! External subcommands (spec §2, command standard §1–§3): `opendap <tool> …` runs the
+//! `opendap-<tool>` plugin, found by the command standard's shared dispatch (`odw-dispatch`) with
+//! the `opendap` front: beside the running binary first, then on PATH, never under a built-in's
+//! name, with no maintainer variable exported. The global flags given before the command are passed on.
 
 use std::ffi::OsString;
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
 
+use odw_dispatch::discovery::{Search, discover};
+use odw_dispatch::{Front, fs::FsHost, model::valid_name};
 use opendap_host_command::CliError;
 use opendap_host_model::error as codes;
 
 use super::Ctx;
 
-/// A plugin's name, kebab-case only (spec Appendix A.1): never a path.
-fn valid(name: &str) -> bool {
-    !name.is_empty()
-        && name
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-}
+/// The CLI's own nouns (its clap subcommands and `help`): a plugin never shadows one (command
+/// standard §2). A test keeps the list equal to the clap tree.
+pub const BUILTINS: &[&str] = &[
+    "version", "doctor", "schema", "vm", "device", "exec", "screen", "input", "hardware", "help",
+];
 
-/// The `opendap-<name>` program: beside the running binary first, then on PATH.
-pub fn find(name: &str) -> Option<PathBuf> {
-    if !valid(name) {
-        return None;
-    }
-    let file = format!("opendap-{name}");
+/// The `opendap` front of the command standard (§1): plugins `opendap-<tool>`, the CLI's nouns as
+/// built-ins, and no exported roots, so a plugin never gets `ODAP_*` from `opendap` (§9).
+pub const FRONT: Front = Front {
+    name: "opendap",
+    path_prefixes: &["opendap-"],
+    builtins: BUILTINS,
+    export_roots: &[],
+};
+
+/// Where plugins are looked for: the folder of the running binary, then PATH. No workspace: the
+/// CLI never needs a checkout (command standard §1, §3).
+fn search() -> Search {
     let beside = std::env::current_exe()
         .ok()
-        .and_then(|e| e.parent().map(|d| d.join(&file)))
-        .filter(|p| p.is_file());
-    beside.or_else(|| opendap_host_platform::which(&file))
+        .and_then(|e| e.parent().map(PathBuf::from));
+    let path = std::env::var_os("PATH")
+        .map(|p| std::env::split_paths(&p).collect::<Vec<_>>())
+        .unwrap_or_default();
+    Search {
+        workspace: None,
+        path: beside.into_iter().chain(path).collect(),
+    }
+}
+
+/// The `opendap-<name>` program, as the shared dispatch finds it; `None` for a name that is not a
+/// tool name (never a path) or a built-in.
+pub fn find(name: &str) -> Option<PathBuf> {
+    if !valid_name(name) || BUILTINS.contains(&name) {
+        return None;
+    }
+    discover(&FsHost, &FRONT, &search())
+        .get(name)
+        .map(|t| t.entry.clone())
 }
 
 /// The error for a command that is neither built in nor a plugin.
@@ -63,14 +86,38 @@ pub fn run(ctx: &Ctx, argv: &[OsString]) -> Result<u8, CliError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::CommandFactory;
 
     #[test]
-    fn plugin_names_are_kebab_case_words() {
-        assert!(valid("dev-key") && valid("sysroot"));
-        for bad in ["", "../x", "a/b", "Deploy", "x y"] {
-            assert!(!valid(bad), "{bad}");
+    fn plugin_names_are_tool_names() {
+        assert!(valid_name("dev-key") && valid_name("sysroot"));
+        for bad in ["", "../x", "a/b", "Deploy", "x y", "-x", ".x"] {
+            assert!(!valid_name(bad), "{bad}");
             assert!(find(bad).is_none());
         }
         assert_eq!(unknown("nope").exit_code(), 3);
+    }
+
+    #[test]
+    fn the_builtins_are_the_clap_nouns() {
+        let mut nouns: Vec<String> = crate::cli::Cli::command()
+            .get_subcommands()
+            .map(|c| c.get_name().to_string())
+            .chain(["help".to_string()])
+            .collect();
+        nouns.sort();
+        let mut listed: Vec<String> = BUILTINS.iter().map(|s| s.to_string()).collect();
+        listed.sort();
+        assert_eq!(nouns, listed);
+        for b in BUILTINS {
+            assert!(find(b).is_none(), "a plugin never shadows {b}");
+        }
+    }
+
+    #[test]
+    fn the_front_exports_no_roots() {
+        assert!(FRONT.root_vars().is_empty());
+        let s = search();
+        assert!(odw_dispatch::cli::exported_roots(&FRONT, &FsHost, &s).is_empty());
     }
 }
