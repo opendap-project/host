@@ -93,8 +93,9 @@ opendap deploy blackbird-composer
 - `Cargo.toml`, `build.rs`, `src/`, `tests/` — the crate of the `opendap` binary and its developer plugins (`src/plugins/`)
 - `../develop/` — the developer workflow behind the plugins
 - `../model/`, `../core/`, `../command/`, `../platform/`, `../transports/` — the library crates, shared with OpenDAP Desktop; the Cargo workspace (`Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `check.toml`) is at the root of `host`, layered as the [Rust crate architecture](https://github.com/opendap-project/workspace/blob/main/docs/specs/rust-crate-architecture.md) sets out
-- `templates/` — project templates the CLI generates
 - `docs/` — requirements and the [CLI spec](docs/specs/opendap-cli.md)
+
+Project templates for developers (a HAT, a distribution based on Blackbird OS) are in the [OpenDAP Developer Kit](https://github.com/opendap-project/devkit/tree/main/templates).
 
 ### Crates
 
@@ -120,6 +121,5 @@ This folder follows the [REUSE](https://reuse.software) layout: license texts li
 - Default (the `opendap` binary): **GNU GPL v3.0 or later** (`GPL-3.0-or-later`)
 - The library crates (`opendap-host-model`, `opendap-host-core`, `opendap-host-develop`, `opendap-host-transports-emulator`, `opendap-host-transports-ssh`, `opendap-host-platform`, `opendap-host-command`): **Mozilla Public License 2.0** (`MPL-2.0`), libraries shared with OpenDAP Desktop and plugins
 - Markdown files and `docs/`: **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`)
-- `templates/`: **MIT, so generated projects are not bound to the toolkit's license** (`MIT`)
 
 Copyright © 2026 The OpenDAP Project.

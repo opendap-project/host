@@ -49,12 +49,6 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
-[[annotations]]
-path = "cli/templates/**"
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 The OpenDAP Project"
-SPDX-License-Identifier = "MIT"
-
 # ---- desktop/ ----
 
 [[annotations]]
