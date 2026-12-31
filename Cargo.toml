@@ -27,5 +27,5 @@ opendap-host-platform = { path = "platform" }
 opendap-host-transports-ssh = { path = "transports/ssh" }
 opendap-host-transports-emulator = { path = "transports/emulator" }
 # The command standard's shared dispatch (tools workspace/dispatch, MPL-2.0): plugin discovery for
-# `opendap <tool>` (command standard §1). A pinned revision, never a checkout's sources.
-odw-dispatch = { git = "https://github.com/opendap-project/tools", rev = "542d1e34a6870fea171421bfcd28212903380df7" }
+# `opendap <tool>` (command standard §1). A pinned release tag, never a checkout's sources.
+odw-dispatch = { git = "https://github.com/opendap-project/tools", tag = "v0.5.64" }

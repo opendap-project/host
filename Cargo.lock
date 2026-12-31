@@ -215,7 +215,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "odw-dispatch"
 version = "0.1.0"
-source = "git+https://github.com/opendap-project/tools?rev=542d1e34a6870fea171421bfcd28212903380df7#542d1e34a6870fea171421bfcd28212903380df7"
+source = "git+https://github.com/opendap-project/tools?tag=v0.5.64#ca30d5006415a0ecb622ad1c20361b6a02c32b00"
 dependencies = [
  "serde",
  "serde_json",
