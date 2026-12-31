@@ -1,4 +1,4 @@
-//! The development SSH key that Blackbird OS qemu images accept for root (never device images).
+//! The development SSH key that Blackbird OS images built for the virtual board accept for root (never device images).
 //!
 //! It is kept host-wide in `$XDG_DATA_HOME/opendap/dev-ssh`, so every checkout and tool uses one
 //! key. The layout is a contract other tools read without running this one: the private key is

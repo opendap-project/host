@@ -31,7 +31,7 @@ The developer plugins, which `opendap <tool>` runs (`opendap-<tool>` binaries bu
 |---|---|
 | `cross <cargo args…>` | Cross-builds the current Cargo workspace for aarch64 against the Blackbird OS sysroot and the image's glibc (cargo-zigbuild) |
 | `deploy [--extension NAME] [--debug] [crate…]` | Cross-builds the workspace's deployable crates and installs their binaries on the running device as a development extension, `odap-dev-<extension>` |
-| `dev-key get`, `dev-key create` | The development SSH key that qemu images accept, and the image tree that carries its public half |
+| `dev-key get`, `dev-key create` | The development SSH key that images built for the virtual board accept, and the image tree that carries its public half |
 | `sysroot get`, `sysroot install --from PATH\|URL [--sha256 HEX]` | The cross-compilation sysroot; `install` unpacks a sysroot archive (releases do not publish one yet, so `--from` is required) |
 
 Their help is in the generated [command reference](docs/reference/commands.md). Every other command in the spec is not implemented yet.
@@ -66,7 +66,7 @@ opendap vm stop
 
 Virtual devices run from the emulator, the `emulator/` folder of a blackbird checkout, through its tool `odap-vdev` (status as JSON, lifecycle, management link, screen and input). The CLI finds it under `$ODAP_BLACKBIRD_DIR`, or under the workspace's `blackbird` row in `repos.tsv` above the current directory.
 
-The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-qemu.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
+The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-disk.raw` (an image from before the profile was renamed, `blackbird-os-qemu.raw`, is still found for one minor release), where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
 
 ### Developer plugins
 

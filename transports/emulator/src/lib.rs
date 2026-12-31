@@ -32,7 +32,7 @@ pub const SSH_LAUNCHER: &str = "odap-vdev";
 
 /// How to get an image when there is none, without any toolkit (rfcs 0009). Released images, and
 /// `opendap image pull` to fetch them, are not published yet.
-pub const IMAGE_HINT: &str = "Put a Blackbird OS qemu image at ~/.local/share/opendap/images/blackbird-os-qemu.raw, or point ODAP_IMAGE at one.";
+pub const IMAGE_HINT: &str = "Put a Blackbird OS disk image at ~/.local/share/opendap/images/blackbird-os-disk.raw, or point ODAP_IMAGE at one.";
 
 /// Last lines of a log file, for error details.
 pub fn tail(path: &Path, lines: usize) -> String {

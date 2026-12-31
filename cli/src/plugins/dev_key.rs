@@ -13,12 +13,12 @@ use opendap_host_command::{CliError, Global};
 use opendap_host_develop::devkey::{self, KeyPaths, SCHEMA};
 use opendap_host_platform::HostSystem;
 
-/// The development SSH key that Blackbird OS qemu images accept for root
+/// The development SSH key that Blackbird OS images built for the virtual board accept for root
 #[derive(Debug, Parser)]
 #[command(
     name = "opendap dev-key",
     bin_name = "opendap dev-key",
-    long_about = "The development SSH key that Blackbird OS qemu images accept for root (never device images).\n\n\
+    long_about = "The development SSH key that Blackbird OS images built for the virtual board accept for root (never device images).\n\n\
         It is kept host-wide in $XDG_DATA_HOME/opendap/dev-ssh (default ~/.local/share/opendap/dev-ssh), so every \
         checkout and tool uses one key. The layout is a contract other tools read: id_ed25519 and id_ed25519.pub, \
         and tree/, the file tree that puts the public half in an image (tree/root/.ssh/authorized_keys, an mkosi \
