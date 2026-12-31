@@ -45,6 +45,13 @@ repos:
         language: system
         pass_filenames: false
         files: ^desktop/docs/requirements/
+      # Each component's CHANGELOG, generated from the tags, its ADRs and its specs' versions.
+      - id: changelog-current
+        name: component CHANGELOGs current (odw docs changelog --check)
+        entry: odw docs changelog cli desktop --check
+        language: system
+        pass_filenames: false
+        files: ^(cli|desktop)/(docs/(adr|specs)/|CHANGELOG\.md$)
 # >>> odw sync: managed block from the workspace templates; edit them, not this block
   # odw check: the stages each check.toml declares, on the changed paths (command standard §7).
   - repo: local
