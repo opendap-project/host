@@ -66,7 +66,7 @@ opendap vm stop
 
 Virtual devices run from the emulator, the `emulator/` folder of a blackbird checkout, through its tool `odap-vdev` (status as JSON, lifecycle, management link, screen and input). The CLI finds it under `$ODAP_BLACKBIRD_DIR`, or under the workspace's `blackbird` row in `repos.tsv` above the current directory.
 
-The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-disk.raw` (an image from before the profile was renamed, `blackbird-os-qemu.raw`, is still found for one minor release), where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
+The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-disk.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
 
 ### Developer plugins
 

@@ -199,14 +199,12 @@ impl FakeTransport {
             }
             // `true`, or an interactive shell that the user leaves at once.
             Some("true") | None => (0, String::new()),
-            // The power service (crate::power::REBOOT_SCRIPT), on a device with the normal and
+            // The power service (crate::power::POWER_SERVICE), on a device with the normal and
             // debug boot modes only.
-            Some("sh") if argv.get(2).map(String::as_str) == Some(crate::power::REBOOT_SCRIPT) => {
-                match argv.get(4).map(String::as_str) {
-                    Some("normal" | "debug") => (0, String::new()),
-                    _ => (2, String::new()),
-                }
-            }
+            Some(crate::power::POWER_SERVICE) => match argv.get(1).map(String::as_str) {
+                Some("normal" | "debug") => (0, String::new()),
+                _ => (2, String::new()),
+            },
             Some("sh") if argv.get(1).map(String::as_str) == Some("-c") => {
                 let code = argv
                     .get(2)

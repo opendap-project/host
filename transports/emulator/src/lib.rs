@@ -205,12 +205,9 @@ impl VirtualDevice {
         a.iter().map(|s| s.to_string()).collect()
     }
 
-    /// `odap-vdev hw --json` (`blackbird.emulator-hardware/v1`; `opendap.vdev-hardware/v1` from an
-    /// emulator before the rename, accepted for one minor release) as the model has it.
+    /// `odap-vdev hw --json` (`blackbird.emulator-hardware/v1`) as the model has it.
     fn parse_hardware(target: &Transport, v: &Value) -> Result<HardwareState, Error> {
-        if v["schema"] != "blackbird.emulator-hardware/v1"
-            && v["schema"] != "opendap.vdev-hardware/v1"
-        {
+        if v["schema"] != "blackbird.emulator-hardware/v1" {
             return Err(Error::new(
                 &codes::TRANSPORT_QMP_FAILED,
                 "odap-vdev hw: not a blackbird.emulator-hardware/v1 document",
