@@ -25,6 +25,8 @@
 
 ## Context
 
+- [RFC 0002](https://github.com/opendap-project/rfcs/blob/main/text/0002-rust-crate-architecture.md): DESK-004 and DESK-007 apply the Rust crate architecture: the app and its background service are to be interfaces over the shared `opendap-host-*` crates the CLI uses; no app code exists yet.
+- [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md): the former `desktop` repository is the `desktop/` folder of the `host` root, beside the CLI and the shared crates.
 - DESK-012 to DESK-020: confirmed.
 - DESK-011: the client on the computer is what makes sync and connected features possible; the T1 never needs it to play, and plain files over USB storage need no client.
 - DESK-010: whatever is useful may be offered. Off by default; lossless stays lossless unless the listener chooses.

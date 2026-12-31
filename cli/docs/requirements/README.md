@@ -19,6 +19,9 @@ Requirements for the `opendap` command-line tool, for advanced users and package
 
 ## Context
 
+- [RFC 0002](https://github.com/opendap-project/rfcs/blob/main/text/0002-rust-crate-architecture.md): the CLI follows the Rust crate architecture: the `opendap` binary parses arguments and renders, use cases live in `opendap-host-core`, the types in `opendap-host-model`, and SSH and the emulator are adapter crates (`opendap-host-transports-*`).
+- [RFC 0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md): the CLI names the operating system Blackbird OS in its commands, errors and docs.
+- [RFC 0007](https://github.com/opendap-project/rfcs/blob/main/text/0007-virtual-devices.md): the separate virtual-devices repository gave way to the one-repository-per-root layout; the CLI runs virtual devices through `opendap-host-transports-emulator`, which drives the `emulator/` folder of a blackbird checkout with its tool `odap-vdev`.
 - RFC 0020 (accepted 2026-10-27): a control's role and the input events are the vocabulary and wire the device and the host share, the crate `blackbird-bus-model` in blackbird; `opendap-host-model` re-exports them. A role is one of `action`, `volume-up`, `volume-down`, `main`, `back`, `select`, `menu`; an unknown name is refused as `input.invalid` with the list.
 - TK-018: for what the virtual T1 cannot emulate, such as the status LED or haptic feedback, the CLI in debug mode and the toolkit take over. The virtual board's adapters for those classes publish their state, and the CLI shows it to package developers using the emulator (virtual-devices VD-002, VD-006, [spec](https://github.com/opendap-project/blackbird/blob/main/emulator/docs/specs/virtual-devices.md)).
 
