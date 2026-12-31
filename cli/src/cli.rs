@@ -1,8 +1,10 @@
 //! The clap command tree. Behaviour metadata lives in `meta.rs`.
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Parser, Subcommand};
+pub use opendap_host_command::Global;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -25,38 +27,6 @@ pub struct Cli {
 
     #[command(subcommand)]
     pub command: Option<Command>,
-}
-
-/// Flags shared by every command.
-#[derive(Debug, Args)]
-pub struct Global {
-    /// Device or VM selector: vm:<name>, usb:<serial>, net:<host>[:port], serial:<path>, maskrom:<bus>-<addr>
-    #[arg(
-        short = 't',
-        long,
-        global = true,
-        env = "OPENDAP_TARGET",
-        value_name = "SELECTOR"
-    )]
-    pub target: Option<String>,
-
-    /// Output mode (default: human on a TTY, JSON when piped or under an agent; env OPENDAP_OUTPUT)
-    #[arg(short = 'o', long, global = true, value_name = "MODE",
-          value_parser = ["human", "json", "ndjson", "plain"])]
-    pub output: Option<String>,
-
-    /// Shorthand for --output json
-    #[arg(long, global = true)]
-    pub json: bool,
-
-    /// Never prompt or open an interactive session
-    #[arg(long, global = true, env = "OPENDAP_NO_INPUT",
-          value_parser = clap::builder::BoolishValueParser::new())]
-    pub no_input: bool,
-
-    /// Print what the command would do and change nothing
-    #[arg(short = 'n', long, global = true)]
-    pub dry_run: bool,
 }
 
 #[derive(Debug, Subcommand)]
@@ -102,6 +72,9 @@ pub enum Command {
         #[command(subcommand)]
         cmd: HardwareCmd,
     },
+    /// Any other command runs the `opendap-<command>` plugin found beside `opendap` or on PATH
+    #[command(external_subcommand)]
+    Plugin(Vec<OsString>),
 }
 
 #[derive(Debug, Subcommand)]

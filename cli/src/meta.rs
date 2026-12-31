@@ -355,27 +355,11 @@ mod tests {
     use super::*;
     use crate::cli::Cli;
     use clap::CommandFactory;
-
-    /// Leaf command paths of the clap tree.
-    fn leaves(cmd: &clap::Command, prefix: &str, out: &mut Vec<String>) {
-        for sub in cmd.get_subcommands() {
-            let path = if prefix.is_empty() {
-                sub.get_name().to_string()
-            } else {
-                format!("{prefix} {}", sub.get_name())
-            };
-            if sub.get_subcommands().next().is_none() {
-                out.push(path);
-            } else {
-                leaves(sub, &path, out);
-            }
-        }
-    }
+    use opendap_host_command::schema::leaves;
 
     #[test]
     fn every_command_has_metadata_and_back() {
-        let mut paths = Vec::new();
-        leaves(&Cli::command(), "", &mut paths);
+        let paths = leaves(&Cli::command(), "");
         for p in &paths {
             assert!(find(p).is_some(), "no metadata for `{p}`");
         }
@@ -390,60 +374,9 @@ mod tests {
 
     #[test]
     fn metadata_is_complete() {
-        // Verbs from spec Appendix A.1, plus `send` and `capture` from the accepted spec §5.
-        const VERBS: &[&str] = &[
-            "list",
-            "get",
-            "create",
-            "update",
-            "delete",
-            "install",
-            "uninstall",
-            "start",
-            "stop",
-            "restart",
-            "push",
-            "pull",
-            "flash",
-            "boot",
-            "reboot",
-            "poweroff",
-            "exec",
-            "watch",
-            "wait",
-            "pair",
-            "unpair",
-            "use",
-            "check",
-            "fix",
-            "search",
-            "send",
-            "capture",
-        ];
         const TOP_LEVEL: &[&str] = &["version", "doctor", "schema", "exec"];
-        for m in COMMANDS {
-            let words: Vec<&str> = m.path.split(' ').collect();
-            let ok = match words.as_slice() {
-                [single] => TOP_LEVEL.contains(single),
-                [_, verb] => VERBS.contains(verb),
-                [_, verb, _] => VERBS.contains(verb),
-                _ => false,
-            };
-            assert!(ok, "`{}` does not follow the grammar", m.path);
-            assert!(m.examples.len() >= 2, "`{}` needs two examples", m.path);
-            assert!(m.output_schema.starts_with("opendap.") && m.output_schema.ends_with("/v1"));
-            assert!(
-                opendap_host_model::SCHEMAS.contains(&m.output_schema),
-                "{}",
-                m.output_schema
-            );
-            for code in m.errors {
-                assert!(
-                    opendap_host_model::error::lookup(code).is_some(),
-                    "`{}`: unknown code {code}",
-                    m.path
-                );
-            }
-        }
+        let problems =
+            opendap_host_command::meta::problems(COMMANDS, TOP_LEVEL, opendap_host_model::SCHEMAS);
+        assert!(problems.is_empty(), "{problems:#?}");
     }
 }

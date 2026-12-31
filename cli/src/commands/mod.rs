@@ -5,6 +5,7 @@ mod doctor;
 mod exec;
 mod hardware;
 mod input;
+mod plugin;
 mod schema;
 mod screen;
 mod version;
@@ -20,6 +21,8 @@ pub struct Ctx {
     pub out: Output,
     pub target: Option<Target>,
     pub dry_run: bool,
+    /// The global flags given, passed on to a plugin.
+    pub forward: Vec<String>,
     /// Prompts and interactive sessions are allowed.
     pub interactive: bool,
 }
@@ -43,6 +46,7 @@ pub fn run(ctx: &Ctx, command: Command) -> Result<u8, CliError> {
         Command::Screen { cmd } => screen::run(ctx, cmd),
         Command::Input { cmd } => input::run(ctx, cmd),
         Command::Hardware { cmd } => hardware::run(ctx, cmd),
+        Command::Plugin(argv) => plugin::run(ctx, &argv),
     }
 }
 

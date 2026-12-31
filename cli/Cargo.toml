@@ -1,6 +1,6 @@
 [package]
 name = "opendap-host-cli"
-description = "The opendap command-line tool for OpenDAP devices"
+description = "The opendap command-line tool for OpenDAP devices, and its developer plugins"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,10 +11,28 @@ publish.workspace = true
 name = "opendap"
 path = "src/main.rs"
 
+# The developer plugins: external subcommands that `opendap <tool>` runs (spec §2).
+[[bin]]
+name = "opendap-cross"
+path = "src/plugins/cross.rs"
+
+[[bin]]
+name = "opendap-deploy"
+path = "src/plugins/deploy.rs"
+
+[[bin]]
+name = "opendap-dev-key"
+path = "src/plugins/dev_key.rs"
+
+[[bin]]
+name = "opendap-sysroot"
+path = "src/plugins/sysroot.rs"
+
 [dependencies]
 opendap-host-model.workspace = true
 opendap-host-command.workspace = true
 opendap-host-core.workspace = true
+opendap-host-develop.workspace = true
 opendap-host-platform.workspace = true
 opendap-host-transports-ssh.workspace = true
 opendap-host-transports-emulator.workspace = true

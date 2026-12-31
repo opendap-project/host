@@ -1,6 +1,6 @@
 [package]
 name = "opendap-host-platform"
-description = "Host adapter of the opendap CLI: program lookup, the system clock and the doctor probes for the host (platform, tools, QEMU)"
+description = "Host adapter of the opendap CLI and its plugins: program lookup, the system clock, the doctor probes for the host (platform, tools, QEMU) and programs and files for the developer workflow"
 license = "MPL-2.0"
 version.workspace = true
 edition.workspace = true
@@ -10,6 +10,8 @@ publish.workspace = true
 [dependencies]
 opendap-host-model.workspace = true
 opendap-host-core.workspace = true
+opendap-host-develop.workspace = true
+sha2.workspace = true
 
 [dev-dependencies]
 opendap-host-core = { workspace = true, features = ["contract"] }

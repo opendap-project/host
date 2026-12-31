@@ -25,16 +25,28 @@ A first slice of the [CLI spec](docs/specs/opendap-cli.md) is implemented. It wo
 | `hardware get` | What is attached to the target by hand (`microsd`, `usb-storage`, `usb-audio`, `charger`) and its battery's charge. The hardware's state, not the system's: a card is attached from the moment it is in its socket, mounted or not |
 | `hardware update --attach <what>`, `--detach <what>`, `--battery <percent>` | Attaches or detaches one of those, or sets the charge (virtual devices). Idempotent: attaching what is attached changes nothing |
 
-Every other command in the spec is not implemented yet.
+The developer plugins, which `opendap <tool>` runs (`opendap-<tool>` binaries built from this crate, spec §5 "Developer plugins"):
+
+| Command | What it does |
+|---|---|
+| `cross <cargo args…>` | Cross-builds the current Cargo workspace for aarch64 against the Blackbird OS sysroot and the image's glibc (cargo-zigbuild) |
+| `deploy [--extension NAME] [--debug] [crate…]` | Cross-builds the workspace's deployable crates and installs their binaries on the running device as a development extension, `odap-dev-<extension>` |
+| `dev-key get`, `dev-key create` | The development SSH key that qemu images accept, and the image tree that carries its public half |
+| `sysroot get`, `sysroot install --from PATH\|URL [--sha256 HEX]` | The cross-compilation sysroot; `install` unpacks a sysroot archive (releases do not publish one yet, so `--from` is required) |
+
+Their help is in the generated [command reference](docs/reference/commands.md). Every other command in the spec is not implemented yet.
 
 `input send tap` goes through the virtual device's tablet, which the composer treats as one finger.
 
 ## Build
 
 ```sh
-cargo build            # target/debug/opendap, at the root of host
+cargo build            # target/debug/opendap and the opendap-<tool> plugins, at the root of host
 cargo test --workspace
+cargo install --locked --path cli   # opendap and its plugins, side by side in ~/.cargo/bin
 ```
+
+`docs/reference/commands.md` is generated from the binaries' help and checked by `cli/tests/reference.rs`; after a change to a command, `REFERENCE_WRITE=1 cargo test -p opendap-host-cli --test reference` rewrites it.
 
 Tests never inherit a hook's `GIT_*` variables: under pre-commit, git exports `GIT_DIR`, `GIT_INDEX_FILE` and others, and a test whose git inherits them acts on the repository being committed. Every child process a test starts drops them (`env_remove`). Each language's protection is in the Developer Toolkit's [rule](https://github.com/opendap-project/tools#tests-never-inherit-a-hooks-git-variables); `odw audit` flags a test file that runs git without it.
 
@@ -56,6 +68,16 @@ Virtual devices run from the emulator, the `emulator/` folder of a blackbird che
 
 The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-qemu.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
 
+### Developer plugins
+
+`opendap cross`, `opendap deploy`, `opendap dev-key` and `opendap sysroot` read `OPENDAP_SYSROOT_DIR` (default `~/.cache/opendap/sysroot/trixie-arm64`, in a case-sensitive sparse image on macOS), `OPENDAP_GLIBC` (default `2.41`) and `OPENDAP_DEVICE_SSH` (a command that runs a shell script on another device, for example `ssh root@HOST`; without it, `deploy` reaches the virtual T1 through the emulator). The development key lives in `$XDG_DATA_HOME/opendap/dev-ssh`: `id_ed25519` and `tree/root/.ssh/authorized_keys`, a layout the emulator and the image build read without running the plugin.
+
+```sh
+opendap sysroot install --from blackbird-os-sysroot.tar --sha256 <hex>
+opendap deploy --dry-run                 # in a Cargo workspace whose crates declare [package.metadata.opendap.deploy]
+opendap deploy blackbird-composer
+```
+
 ### Shared conventions
 
 - **Global flags:** `-t/--target <selector>` (env `OPENDAP_TARGET`), `-o/--output human|json|ndjson|plain` (env `OPENDAP_OUTPUT`), `--json`, `--no-input` (env `OPENDAP_NO_INPUT=1`), `-n/--dry-run`, `-V/--version` (bare version).
@@ -68,7 +90,8 @@ The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's
 
 ## Layout
 
-- `Cargo.toml`, `build.rs`, `src/`, `tests/` — the crate of the `opendap` binary
+- `Cargo.toml`, `build.rs`, `src/`, `tests/` — the crate of the `opendap` binary and its developer plugins (`src/plugins/`)
+- `../develop/` — the developer workflow behind the plugins
 - `../model/`, `../core/`, `../command/`, `../platform/`, `../transports/` — the library crates, shared with OpenDAP Desktop; the Cargo workspace (`Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `check.toml`) is at the root of `host`, layered as the [Rust crate architecture](https://github.com/opendap-project/workspace/blob/main/docs/specs/rust-crate-architecture.md) sets out
 - `templates/` — project templates the CLI generates
 - `docs/` — requirements and the [CLI spec](docs/specs/opendap-cli.md)
@@ -81,20 +104,21 @@ The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's
 | `opendap-host-core` | `core/` | Application core | Use cases (resolve a target, list devices, list, get, start and stop the virtual T1, exec, capture the screen, send input, doctor) written against ports: `VmProvider`, `VmBackend`, `DeviceTransport`, `ScreenSource`, `InputSink`, `HostProbe`, `Clock`. The `contract` feature exposes one test suite per port |
 | `opendap-host-transports-emulator` | `transports/emulator/` | Adapter | Virtual devices through the emulator's `odap-vdev` (blackbird `emulator/`), discovery of its checkout, and their `doctor` checks |
 | `opendap-host-transports-ssh` | `transports/ssh/` | Adapter | Commands over SSH, each argument quoted for the remote shell |
-| `opendap-host-platform` | `platform/` | Adapter | Program lookup, the system clock and the host's `doctor` checks (platform, programs, QEMU) |
-| `opendap-host-command` | `command/` | Interface | Conventions of the toolkit CLIs: output modes, the error envelope, exit codes, command metadata, agent detection |
-| `opendap-host-cli` | `cli/` | Interface | The `opendap` binary: the command tree, command metadata (`src/meta.rs`), wiring of the adapters into the core, rendering |
+| `opendap-host-platform` | `platform/` | Adapter | Program lookup, the system clock, the host's `doctor` checks (platform, programs, QEMU), and programs and files for the developer workflow (`HostSystem`) |
+| `opendap-host-develop` | `develop/` | Application core | The developer workflow, written against one port to the host (`System`): cross-builds against the sysroot, the sysroot's install from an archive, the development key, deploy plans and runs |
+| `opendap-host-command` | `command/` | Interface | Conventions of `opendap` and its plugins: global flags, output modes, the error envelope, exit codes, command metadata and its `schema` documents, agent detection, the entry point plugins share |
+| `opendap-host-cli` | `cli/` | Interface | The `opendap` binary and the developer plugins (`opendap-cross`, `opendap-deploy`, `opendap-dev-key`, `opendap-sysroot`): the command trees, command metadata (`src/meta.rs`, each plugin's own), dispatch of external subcommands, wiring of the adapters into the cores, rendering |
 
 Dependencies point inward only: the model depends on no other crate here; the core on the model; adapters on the core and the model (the transports also use `opendap-host-platform` to find programs); the interface crates on everything above. The model and the core do no I/O and hold no platform code. Platform-specific code lives in the adapters, which support POSIX hosts.
 
-Tests: unit tests of the core run against fake adapters; each adapter runs the contract suite of the ports it implements; `cli/tests/` checks the binary. End-to-end checks run against the virtual T1 by hand (see [Usage](#usage)).
+Tests: unit tests of the cores run against fake adapters; each adapter runs the contract suite of the ports it implements; `cli/tests/` checks the binaries, the plugins' command-line contract (`plugins.rs`) and that the command reference is current (`reference.rs`). End-to-end checks run against the virtual T1 by hand (see [Usage](#usage)).
 
 ## License
 
 This repository follows the [REUSE](https://reuse.software) layout: license texts live in `LICENSES/` and `REUSE.toml` maps each path to its license.
 
 - Default (the `opendap` binary): **GNU GPL v3.0 or later** (`GPL-3.0-or-later`)
-- The library crates (`opendap-host-model`, `opendap-host-core`, `opendap-host-transports-emulator`, `opendap-host-transports-ssh`, `opendap-host-platform`, `opendap-host-command`): **Mozilla Public License 2.0** (`MPL-2.0`), libraries shared with OpenDAP Desktop and plugins
+- The library crates (`opendap-host-model`, `opendap-host-core`, `opendap-host-develop`, `opendap-host-transports-emulator`, `opendap-host-transports-ssh`, `opendap-host-platform`, `opendap-host-command`): **Mozilla Public License 2.0** (`MPL-2.0`), libraries shared with OpenDAP Desktop and plugins
 - Markdown files and `docs/`: **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`)
 - `templates/`: **MIT, so generated projects are not bound to the toolkit's license** (`MIT`)
 

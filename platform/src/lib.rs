@@ -2,6 +2,7 @@
 //! the `doctor` probes for the host itself. POSIX hosts (macOS, Linux).
 
 pub mod probes;
+pub mod system;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -12,6 +13,7 @@ use opendap_host_model::Error;
 use opendap_host_model::error as codes;
 
 pub use probes::{HostPlatform, HostTools, Qemu};
+pub use system::HostSystem;
 
 /// Find a program on PATH.
 pub fn which(program: &str) -> Option<PathBuf> {

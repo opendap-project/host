@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["cli", "command", "core", "model", "platform", "transports/*"]
+members = ["cli", "command", "core", "develop", "model", "platform", "transports/*"]
 
 # A crate's folder is its name below the prefix (RFC 0022): transports/ssh is opendap-host-transports-ssh.
 [workspace.metadata.opendap]
@@ -18,9 +18,11 @@ clap = { version = "4.6", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+sha2 = "0.10"
 opendap-host-model = { path = "model" }
 opendap-host-command = { path = "command" }
 opendap-host-core = { path = "core" }
+opendap-host-develop = { path = "develop" }
 opendap-host-platform = { path = "platform" }
 opendap-host-transports-ssh = { path = "transports/ssh" }
 opendap-host-transports-emulator = { path = "transports/emulator" }

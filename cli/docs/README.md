@@ -4,6 +4,7 @@
 |---|---|
 | [`requirements/`](requirements/) | What this project must achieve. Each requirement has an ID, a priority (**must** / **should**) and a status. Their source is [`requirements.toml`](requirements/requirements.toml); the README is rendered from it with `odw req render`. |
 | [`specs/`](specs/) | Specifications. |
+| [`reference/`](reference/) | The command reference, generated from the binaries' help (`cli/tests/reference.rs`). |
 
 Architecture Decision Records go in `adr/` once decisions are taken.
 

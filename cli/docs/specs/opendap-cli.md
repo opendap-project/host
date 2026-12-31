@@ -26,7 +26,7 @@ The full conventions are in [Appendix A](#appendix-a-shared-conventions): gramma
 
 ## 3. Architecture
 
-- **One binary, user-side plugins.** `opendap` is a single Rust binary. Extensions for its own audience (for example a HAT's user tools) ship as `opendap-<tool>` binaries and run as external subcommands (the cargo and git pattern). Maintainer tooling is not a plugin: it lives in the toolkit repositories as its own tools (`odw image`, `odap-fab`…).
+- **One binary, user-side plugins.** `opendap` is a single Rust binary. Extensions for its own audience (for example a HAT's user tools, or the developer plugins of §5) ship as `opendap-<tool>` binaries and run as external subcommands (the cargo and git pattern): `opendap <tool> …` runs the `opendap-<tool>` beside the `opendap` binary, else on PATH, with the global flags given before the command passed on. Maintainer tooling is not a plugin: it lives in the toolkit repositories as its own tools (`odw image`, `odap-fab`…).
 - **Crates:** `opendap-host-model` (types and schemas), `opendap-host-command` (flags, output, errors, targets, config, logging, agent detection, help, schema, MCP, `doctor` framework, self-update), and one crate per binary. Use cases live in `opendap-host-core` and its adapter crates, layered as the [Rust crate architecture](https://github.com/opendap-project/workspace/blob/main/docs/specs/rust-crate-architecture.md) sets out.
 - **Transports in v0:**
   - SSH, over the network or over USB networking from the main USB-C in gadget mode.
@@ -135,6 +135,19 @@ Canonical form first, then the ADB-style shortcut where one exists.
 | `mcp serve` | MCP server over stdio, with a small tool set: search, describe, run, plus `device_list` and `doctor` |
 | `version`, `completion <shell>` | Version details (`--json`) and shell completions |
 
+### Developer plugins
+
+Package developers build Blackbird OS software on the host and run it on a device, without building images. These commands ship as plugins (`opendap-<tool>`, built from `cli/` with `opendap`), and `opendap <tool>` runs them; their help is in the [command reference](../reference/commands.md).
+
+| Command | What it does |
+|---|---|
+| `cross <cargo args…>` | Cross-builds the Cargo workspace in the current directory for aarch64 against the Blackbird OS sysroot and the image's glibc (cargo-zigbuild); `--dry-run` prints the cargo command (`opendap.cross-command/v1`) |
+| `deploy [crate…]` | Cross-builds the workspace's deployable crates (`[package.metadata.opendap.deploy]`: `extension`, `restart`) and installs their binaries on the running device as the development extension `odap-dev-<extension>` (`opendap.deploy/v1`). Target: the virtual T1, or the device `OPENDAP_DEVICE_SSH` names |
+| `dev-key get`, `dev-key create` | The development SSH key that qemu images accept, host-wide in `$XDG_DATA_HOME/opendap/dev-ssh`: `id_ed25519` and `tree/` (the mkosi extra tree with `root/.ssh/authorized_keys`), a layout other tools read (`opendap.dev-key/v1`) |
+| `sysroot get`, `sysroot install --from PATH\|URL [--sha256 HEX]` | The cross-compilation sysroot, in `$OPENDAP_SYSROOT_DIR` or `~/.cache/opendap/sysroot/trixie-arm64` (a case-sensitive volume on macOS). `install` unpacks a sysroot archive; Blackbird OS releases do not publish one yet, so the release lookup is pending and `--from` is required (`opendap.sysroot/v1`) |
+
+Their variables are `OPENDAP_*`: `OPENDAP_SYSROOT_DIR`, `OPENDAP_GLIBC` (default `2.41`, Debian trixie's libc6) and `OPENDAP_DEVICE_SSH`. Each plugin takes the global flags and answers `--schema [path]` with its commands' metadata, which `opendap schema <tool> …` forwards to.
+
 ### Maintainer tools are not CLI commands
 
 What the platform's maintainers use lives in the toolkit repositories, as tools of their own ([RFC 0008](https://github.com/opendap-project/rfcs/blob/main/text/0008-repository-restructure.md)), reached through one command, `odw` ([RFC 0009](https://github.com/opendap-project/rfcs/blob/main/text/0009-odapkit.md)).
@@ -144,7 +157,7 @@ What the platform's maintainers use lives in the toolkit repositories, as tools 
 
 | Task | Tool | Repository |
 |---|---|---|
-| Build images, the sysroot, cross-build, deploy a development extension, security check | `odw image`, `odw sysroot`, `odw cross`, `odw deploy`, `odw security-check` | toolkit-image |
+| Build images (the sysroot archive among them), security check | `odw image`, `odw security-check` | tools `image/` |
 | Fab packages, mechanical exports | `fab-package.sh`, `freecad_export.py` | toolkit-hardware |
 | Verification | in progress | toolkit-verify |
 

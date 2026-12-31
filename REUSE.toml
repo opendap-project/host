@@ -18,13 +18,13 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 
 # Library crates others build on: MPL-2.0. The opendap binary in cli/ keeps GPL-3.0-or-later.
 [[annotations]]
-path = ["command/**", "core/**", "model/**", "platform/**", "transports/**"]
+path = ["command/**", "core/**", "develop/**", "model/**", "platform/**", "transports/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "MPL-2.0"
 
 [[annotations]]
-path = ["command/**/*.md", "core/**/*.md", "model/**/*.md", "platform/**/*.md", "transports/**/*.md"]
+path = ["command/**/*.md", "core/**/*.md", "develop/**/*.md", "model/**/*.md", "platform/**/*.md", "transports/**/*.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The OpenDAP Project"
 SPDX-License-Identifier = "CC-BY-SA-4.0"

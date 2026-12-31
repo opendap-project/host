@@ -102,6 +102,42 @@ codes! {
     TRANSPORT_QMP_FAILED = ("transport.qmp_failed", exit::FAILURE, true,
         "The QMP command to the virtual T1 failed.",
         "Check that the virtual T1 is running with `opendap vm get`, then retry.");
+    CARGO_NOT_FOUND = ("cargo.not_found", exit::USAGE, false,
+        "No Cargo.toml in the current directory.",
+        "Run the command in the Cargo workspace it works on.");
+    CARGO_METADATA = ("cargo.metadata", exit::FAILURE, false,
+        "`cargo metadata` failed in the current workspace.",
+        "Run `cargo metadata --no-deps` for cargo's own message.");
+    BUILD_FAILED = ("build.failed", exit::FAILURE, false,
+        "The cross-build failed.",
+        "Read cargo's messages above, or run the build alone with `opendap cross build`.");
+    DEPLOY_EXTENSIONS = ("deploy.extensions", exit::USAGE, false,
+        "The named crates do not share one development extension.",
+        "One deploy installs one extension: deploy each extension's crates on their own.");
+    DEPLOY_UNSAFE = ("deploy.unsafe", exit::USAGE, false,
+        "An extension, crate or unit name is not a plain name.",
+        "Use letters, digits, '_' and '-' (units also ':', '.' and '@').");
+    DEPLOY_NO_CRATES = ("deploy.no_crates", exit::USAGE, false,
+        "No crates were named and none declares the extension.",
+        "Name the crates, or declare [package.metadata.opendap.deploy] extension in their Cargo.toml.");
+    DEPLOY_NO_BINARIES = ("deploy.no_binaries", exit::USAGE, false,
+        "The crates to deploy build no binary.",
+        "Name crates that build a binary ([[bin]]).");
+    SYSROOT_MISSING = ("sysroot.missing", exit::PRECONDITION, false,
+        "The Blackbird OS sysroot is not installed.",
+        "Install it with `opendap sysroot install --from PATH|URL`.");
+    SYSROOT_ARCHIVE_MISSING = ("sysroot.archive_missing", exit::NOT_FOUND, false,
+        "The sysroot archive given with --from does not exist.",
+        "Check the path, or pass the https URL of a sysroot archive.");
+    SYSROOT_CHECKSUM = ("sysroot.checksum", exit::FAILURE, false,
+        "The sysroot archive does not match the expected SHA-256.",
+        "Fetch the archive again, or check the checksum you passed with --sha256.");
+    SYSROOT_DOWNLOAD = ("sysroot.download", exit::FAILURE, true,
+        "The sysroot archive could not be downloaded.",
+        "Check the URL and the network, then retry; or download it and pass its path with --from.");
+    SYSROOT_RELEASE_UNAVAILABLE = ("sysroot.release_unavailable", exit::UNSUPPORTED, false,
+        "No Blackbird OS release publishes a sysroot yet.",
+        "Pass --from with the path or https URL of a sysroot archive.");
 }
 
 /// Find a code by its identifier.
