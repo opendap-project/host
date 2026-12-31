@@ -158,7 +158,7 @@ What the platform's maintainers use lives in the toolkit repositories, as tools 
 | Task | Tool | Repository |
 |---|---|---|
 | Build images (the sysroot archive among them), security check | `odw image`, `odw security-check` | tools `image/` |
-| Fab packages, mechanical exports | `fab-package.sh`, `freecad_export.py` | toolkit-hardware |
+| Fab packages, mechanical exports | `odw pcb fab`, `mechanical/freecad_export.py` | tools |
 | Verification | in progress | toolkit-verify |
 
 Virtual devices are run by the emulator's `odap-vdev` (blackbird `emulator/`); the CLI targets its devices as `vm:<name>`.
