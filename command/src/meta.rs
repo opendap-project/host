@@ -62,6 +62,7 @@ pub const VERBS: &[&str] = &[
     "search",
     "send",
     "capture",
+    "build",
 ];
 
 /// What breaks the conventions in `metas`: the grammar (`<noun> <verb>`, or one of `top_level`),

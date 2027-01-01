@@ -74,10 +74,10 @@ codes! {
         "Put a Blackbird OS disk image at ~/.local/share/opendap/images/blackbird-os-disk.raw or set OPENDAP_IMAGE; or wait for a rebuild to finish.");
     VM_START_FAILED = ("vm.start_failed", exit::FAILURE, true,
         "QEMU did not start.",
-        "Run `opendap emulator status` for its QEMU log, and `opendap doctor`.");
+        "Run `opendap emulator status` for its QEMU log (blackbird's emulator/runner/bin on PATH), and `opendap doctor`.");
     VM_BOOT_TIMEOUT = ("vm.boot_timeout", exit::TIMEOUT, true,
         "The virtual device started but SSH did not answer in time.",
-        "Check the console log (`opendap emulator status`), or retry with a longer --wait-timeout.");
+        "Check the console log (`opendap emulator status`, with blackbird's emulator/runner/bin on PATH), or retry with a longer --wait-timeout.");
     VM_STOP_TIMEOUT = ("vm.stop_timeout", exit::TIMEOUT, true,
         "QEMU did not exit in time after the stop request.",
         "Retry `opendap vm stop`.");
@@ -123,6 +123,33 @@ codes! {
     DEPLOY_NO_BINARIES = ("deploy.no_binaries", exit::USAGE, false,
         "The crates to deploy build no binary.",
         "Name crates that build a binary ([[bin]]).");
+    IMAGE_PROJECT_INVALID = ("image.project_invalid", exit::USAGE, false,
+        "The folder is not a mkosi image definition (no mkosi.conf).",
+        "Run the command in your image definition's folder, or pass --dir DIR.");
+    IMAGE_BLACKBIRD_NOT_FOUND = ("image.blackbird_not_found", exit::USAGE, false,
+        "The image definition includes no Blackbird OS image definition.",
+        "Set Include= to a blackbird checkout's os/image in mkosi.conf, or pass --blackbird DIR.");
+    IMAGE_PROFILES_MISSING = ("image.profiles_missing", exit::PRECONDITION, false,
+        "The blackbird checkout has no table of its profiles' inputs (os/image/profiles.toml).",
+        "Move the blackbird checkout (or submodule) to a release that has os/image/profiles.toml.");
+    IMAGE_PROFILE_UNKNOWN = ("image.profile_unknown", exit::USAGE, false,
+        "The Blackbird OS image definition has no such profile.",
+        "Pick a profile its os/image/profiles.toml lists.");
+    IMAGE_BSP_INVALID = ("image.bsp_invalid", exit::USAGE, false,
+        "The board support package is not a mkosi config directory.",
+        "A board support package is a folder with a mkosi.conf (the component export contract).");
+    IMAGE_FONTS_MISSING = ("image.fonts_missing", exit::PRECONDITION, false,
+        "Blackbird UI's fonts are Git LFS pointers, not fonts.",
+        "Run `git lfs pull` in the blackbird checkout.");
+    DEV_KEY_MISSING = ("dev_key.missing", exit::PRECONDITION, false,
+        "The development key's image tree is missing.",
+        "Run `opendap dev-key create`.");
+    IMAGE_VM_FAILED = ("image.vm_failed", exit::FAILURE, true,
+        "The image build VM (Lima) could not be created, changed, started or stopped.",
+        "Read limactl's messages above, or run `limactl list`.");
+    IMAGE_BUILD_FAILED = ("image.build_failed", exit::FAILURE, false,
+        "mkosi could not build the image.",
+        "Read mkosi's messages above; `--dry-run` prints the command to run it alone.");
     SYSROOT_MISSING = ("sysroot.missing", exit::PRECONDITION, false,
         "The Blackbird OS sysroot is not installed.",
         "Install it with `opendap sysroot install --from PATH|URL`.");

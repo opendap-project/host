@@ -77,6 +77,19 @@ impl System for Fake {
     fn is_file(&self, path: &Path) -> bool {
         self.files.borrow().contains_key(path)
     }
+    fn list(&self, dir: &Path) -> Vec<PathBuf> {
+        let files = self.files.borrow();
+        let dirs = self.dirs.borrow();
+        let mut v: Vec<PathBuf> = files
+            .keys()
+            .chain(dirs.iter())
+            .filter(|p| p.parent() == Some(dir))
+            .cloned()
+            .collect();
+        v.sort();
+        v.dedup();
+        v
+    }
     fn run(&self, cmd: &Cmd) -> Result<i32, Error> {
         self.ran.borrow_mut().push(cmd.clone());
         for f in self.creates.get(&cmd.program).into_iter().flatten() {

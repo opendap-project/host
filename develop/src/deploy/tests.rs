@@ -30,7 +30,7 @@ fn names(n: &[&str]) -> Vec<String> {
 #[test]
 fn the_default_is_every_crate_of_the_extension() {
     let p = plan(&workspace(), &[], "system", true).unwrap();
-    assert_eq!(p.extension, "odap-dev-system");
+    assert_eq!(p.extension, "opendap-dev-system");
     assert_eq!(p.crates, ["p-a", "p-d"]);
     assert_eq!(p.binaries, ["a", "d"]);
     assert_eq!(
@@ -42,14 +42,14 @@ fn the_default_is_every_crate_of_the_extension() {
     let b = plan(&workspace(), &[], "board", false).unwrap();
     assert_eq!(
         (b.extension.as_str(), b.profile()),
-        ("odap-dev-board", "debug")
+        ("opendap-dev-board", "debug")
     );
 }
 
 #[test]
 fn named_crates_take_their_extension_and_keep_the_others() {
     let p = plan(&workspace(), &names(&["p-b"]), "system", true).unwrap();
-    assert_eq!(p.extension, "odap-dev-board");
+    assert_eq!(p.extension, "opendap-dev-board");
     assert!(p.keep);
     let e = plan(&workspace(), &names(&["p-a", "p-b"]), "system", true).unwrap_err();
     assert_eq!((e.code.code, e.exit_code()), ("deploy.extensions", 2));
@@ -93,7 +93,7 @@ fn the_build_and_the_remote_script() {
     let p = plan(&workspace(), &names(&["p-a"]), "system", true).unwrap();
     assert_eq!(build_args(&p), ["build", "--release", "-p", "p-a"]);
     let s = remote_script(&p);
-    assert!(s.contains("d=/var/lib/extensions/odap-dev-system\n"));
+    assert!(s.contains("d=/var/lib/extensions/opendap-dev-system\n"));
     assert!(s.contains("if [ 1 = 1 ]"), "named crates keep the others");
     assert!(s.ends_with("for u in p-a.service; do systemctl restart $u; done"));
 }

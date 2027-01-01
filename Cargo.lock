@@ -270,6 +270,7 @@ dependencies = [
  "opendap-host-model",
  "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

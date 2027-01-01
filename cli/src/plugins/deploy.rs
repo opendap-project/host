@@ -31,7 +31,7 @@ use opendap_host_transports_emulator::VirtualDevice;
         crates updates only those in the extension and keeps the others; the default list replaces the \
         extension, so a crate dropped from it leaves the device too.\n\n\
         The binaries are cross-built (opendap cross) and go to /usr/lib/blackbird/<binary> inside \
-        /var/lib/extensions/odap-dev-<extension>, merged with `systemd-sysext refresh`; the crates' units are \
+        /var/lib/extensions/opendap-dev-<extension>, merged with `systemd-sysext refresh`; the crates' units are \
         restarted. `systemd-sysext unmerge` and removing the folder return the device to its image.\n\n\
         Target: the running virtual T1 (vm:default); OPENDAP_DEVICE_SSH=\"ssh root@HOST\" names another \
         device, as a command that runs a shell script given as its last argument.",

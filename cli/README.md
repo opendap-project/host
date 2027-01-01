@@ -30,8 +30,9 @@ The developer plugins, which `opendap <tool>` runs (`opendap-<tool>` binaries bu
 | Command | What it does |
 |---|---|
 | `cross <cargo args…>` | Cross-builds the current Cargo workspace for aarch64 against the Blackbird OS sysroot and the image's glibc (cargo-zigbuild) |
-| `deploy [--extension NAME] [--debug] [crate…]` | Cross-builds the workspace's deployable crates and installs their binaries on the running device as a development extension, `odap-dev-<extension>` |
+| `deploy [--extension NAME] [--debug] [crate…]` | Cross-builds the workspace's deployable crates and installs their binaries on the running device as a development extension, `opendap-dev-<extension>` |
 | `dev-key get`, `dev-key create` | The development SSH key that images built for the virtual board accept, and the image tree that carries its public half |
+| `image build [PROFILE] [--dir DIR] [--keep-vm]` | Builds Blackbird OS's image definition, or a derivative that includes it, with mkosi in a Debian build VM (Lima, `OPENDAP_BUILD_VM`, default `opendap-build`), passing each profile the inputs the blackbird checkout's `os/image/profiles.toml` lists |
 | `sysroot get`, `sysroot install --from PATH\|URL [--sha256 HEX]` | The cross-compilation sysroot; `install` unpacks a sysroot archive (releases do not publish one yet, so `--from` is required) |
 
 Their help is in the generated [command reference](docs/reference/commands.md). Every other command in the spec is not implemented yet.
@@ -64,7 +65,7 @@ opendap vm stop
 
 ### Virtual T1 backend
 
-Virtual devices run from the emulator, the `emulator/` folder of a blackbird checkout, through its tool `opendap emulator` (`emulator/runner/bin/opendap-emulator`, the developer plugin blackbird declares; status as JSON, lifecycle, management link, screen and input). The CLI finds it under `$ODAP_BLACKBIRD_DIR`, or under the workspace's `blackbird` row in `repos.tsv` above the current directory.
+Virtual devices run from the emulator, the `emulator/` folder of a blackbird checkout, through its tool `opendap emulator` (`emulator/runner/bin/opendap-emulator`, the developer plugin blackbird declares; `opendap emulator` finds it once that folder is on PATH, and the transport runs it by path; status as JSON, lifecycle, management link, screen and input). The CLI finds it under `$ODAP_BLACKBIRD_DIR`, or under the workspace's `blackbird` row in `repos.tsv` above the current directory.
 
 The emulator takes the image from `OPENDAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-disk.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
 
@@ -106,9 +107,9 @@ Project templates for developers (a HAT, a distribution based on Blackbird OS) a
 | `opendap-host-transports-emulator` | `transports/emulator/` | Adapter | Virtual devices through the emulator's `opendap emulator` (blackbird `emulator/`), discovery of its checkout, and their `doctor` checks |
 | `opendap-host-transports-ssh` | `transports/ssh/` | Adapter | Commands over SSH, each argument quoted for the remote shell |
 | `opendap-host-platform` | `platform/` | Adapter | Program lookup, the system clock, the host's `doctor` checks (platform, programs, QEMU), and programs and files for the developer workflow (`HostSystem`) |
-| `opendap-host-develop` | `develop/` | Application core | The developer workflow, written against one port to the host (`System`): cross-builds against the sysroot, the sysroot's install from an archive, the development key, deploy plans and runs |
+| `opendap-host-develop` | `develop/` | Application core | The developer workflow, written against one port to the host (`System`): cross-builds against the sysroot, the sysroot's install from an archive, the development key, deploy plans and runs, image builds in the Lima build VM (`image`) |
 | `opendap-host-command` | `command/` | Interface | Conventions of `opendap` and its plugins: global flags, output modes, the error envelope, exit codes, command metadata and its `schema` documents, agent detection, the entry point plugins share |
-| `opendap-host-cli` | `cli/` | Interface | The `opendap` binary and the developer plugins (`opendap-cross`, `opendap-deploy`, `opendap-dev-key`, `opendap-sysroot`): the command trees, command metadata (`src/meta.rs`, each plugin's own), dispatch of external subcommands, wiring of the adapters into the cores, rendering |
+| `opendap-host-cli` | `cli/` | Interface | The `opendap` binary and the developer plugins (`opendap-cross`, `opendap-deploy`, `opendap-dev-key`, `opendap-sysroot`, `opendap-image`): the command trees, command metadata (`src/meta.rs`, each plugin's own), dispatch of external subcommands, wiring of the adapters into the cores, rendering |
 
 Dependencies point inward only: the model depends on no other crate here; the core on the model; adapters on the core and the model (the transports also use `opendap-host-platform` to find programs); the interface crates on everything above. The model and the core do no I/O and hold no platform code. Platform-specific code lives in the adapters, which support POSIX hosts.
 

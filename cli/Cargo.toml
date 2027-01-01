@@ -28,6 +28,10 @@ path = "src/plugins/dev_key.rs"
 name = "opendap-sysroot"
 path = "src/plugins/sysroot.rs"
 
+[[bin]]
+name = "opendap-image"
+path = "src/plugins/image.rs"
+
 [dependencies]
 opendap-host-model.workspace = true
 opendap-host-command.workspace = true

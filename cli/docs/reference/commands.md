@@ -491,7 +491,7 @@ Deploy the current Cargo workspace's binaries to a running device as a developme
 
 Each deployable crate declares, in its own Cargo.toml, [package.metadata.opendap.deploy] extension = "NAME" and restart = ["unit", …]; one workspace can hold the crates of several extensions. The default is every crate of --extension; named crates must share one extension. Naming crates updates only those in the extension and keeps the others; the default list replaces the extension, so a crate dropped from it leaves the device too.
 
-The binaries are cross-built (opendap cross) and go to /usr/lib/blackbird/<binary> inside /var/lib/extensions/odap-dev-<extension>, merged with `systemd-sysext refresh`; the crates' units are restarted. `systemd-sysext unmerge` and removing the folder return the device to its image.
+The binaries are cross-built (opendap cross) and go to /usr/lib/blackbird/<binary> inside /var/lib/extensions/opendap-dev-<extension>, merged with `systemd-sysext refresh`; the crates' units are restarted. `systemd-sysext unmerge` and removing the folder return the device to its image.
 
 Target: the running virtual T1 (vm:default); OPENDAP_DEVICE_SSH="ssh root@HOST" names another device, as a command that runs a shell script given as its last argument.
 
@@ -643,4 +643,32 @@ Options:
 Examples:
   opendap sysroot install --from blackbird-os-sysroot.tar --dry-run
   opendap sysroot install --from https://example.org/blackbird-os-sysroot.tar --sha256 HEX --json
+```
+
+## `opendap image build`
+
+```text
+Build a profile (default disk) of the image definition in the current folder or --dir
+
+Usage: opendap image build [OPTIONS] [PROFILE]
+
+Arguments:
+  [PROFILE]  The profile: an output format of Blackbird OS's os/image/profiles.toml (disk, oci, sysroot) [default: disk]
+
+Options:
+      --dir <DIR>          The image definition's folder (default: the current folder)
+  -t, --target <SELECTOR>  Device or VM selector: vm:<name>, usb:<serial>, net:<host>[:port], serial:<path>, maskrom:<bus>-<addr> [env: OPENDAP_TARGET=]
+      --blackbird <DIR>    The blackbird checkout (default: the one the definition's Include= names)
+  -o, --output <MODE>      Output mode (default: human on a TTY, JSON when piped or under an agent; env OPENDAP_OUTPUT) [possible values: human, json, ndjson, plain]
+      --bsp <PATH>         Another board's support package instead of the profile's own (never with the development key)
+      --json               Shorthand for --output json
+      --keep-vm            Leave the build VM running after the build when this run started it
+      --no-input           Never prompt or open an interactive session [env: OPENDAP_NO_INPUT=]
+  -n, --dry-run            Print what the command would do and change nothing
+  -h, --help               Print help
+
+Examples:
+  opendap image build oci --dry-run
+  opendap image build disk --json
+  opendap image build disk --dir blackbird/os/image
 ```

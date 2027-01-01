@@ -9,7 +9,7 @@
 //! from it leaves the device too.
 //!
 //! Each crate's binaries go to `/usr/lib/blackbird/<binary>` (RFC 0017 §3), inside
-//! `/var/lib/extensions/odap-dev-<extension>/`, merged with `systemd-sysext refresh`; the crates'
+//! `/var/lib/extensions/opendap-dev-<extension>/`, merged with `systemd-sysext refresh`; the crates'
 //! units are restarted. `systemd-sysext unmerge` and removing the folder return the device to its
 //! image.
 
@@ -26,12 +26,12 @@ use crate::{Cmd, HostOs, System};
 pub const SCHEMA: &str = "opendap.deploy/v1";
 pub const DEFAULT_EXTENSION: &str = "system";
 /// Development extensions carry this prefix on the device, beside the image's own.
-pub const EXTENSION_PREFIX: &str = "odap-dev-";
+pub const EXTENSION_PREFIX: &str = "opendap-dev-";
 
 /// One deploy: which crates, into which extension, and what restarts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeployPlan {
-    /// The extension's name on the device, `odap-dev-<extension>`.
+    /// The extension's name on the device, `opendap-dev-<extension>`.
     pub extension: String,
     pub crates: Vec<String>,
     /// Their binaries, by their `[[bin]]` names.

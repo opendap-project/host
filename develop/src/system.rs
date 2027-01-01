@@ -95,6 +95,8 @@ pub trait System {
     fn which(&self, program: &str) -> Option<PathBuf>;
     fn is_dir(&self, path: &Path) -> bool;
     fn is_file(&self, path: &Path) -> bool;
+    /// The entries of a folder, sorted; none when it cannot be read.
+    fn list(&self, dir: &Path) -> Vec<PathBuf>;
     /// Runs a program to its end with the terminal's stdin, stdout and stderr (unless redirected)
     /// and returns its exit code; a program killed by a signal reports 128 + the signal.
     fn run(&self, cmd: &Cmd) -> Result<i32, Error>;

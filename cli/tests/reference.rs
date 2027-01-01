@@ -11,6 +11,7 @@ const PLUGINS: &[(&str, &str)] = &[
     ("deploy", env!("CARGO_BIN_EXE_opendap-deploy")),
     ("dev-key", env!("CARGO_BIN_EXE_opendap-dev-key")),
     ("sysroot", env!("CARGO_BIN_EXE_opendap-sysroot")),
+    ("image", env!("CARGO_BIN_EXE_opendap-image")),
 ];
 
 fn output(exe: &str, args: &[&str]) -> String {

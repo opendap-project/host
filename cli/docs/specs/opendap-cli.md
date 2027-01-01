@@ -32,7 +32,7 @@ The full conventions are in [Appendix A](#appendix-a-shared-conventions): gramma
   - SSH, over the network or over USB networking from the main USB-C in gadget mode.
   - Serial console, over the same USB-C path (BRD-039).
   - rockusb, for MaskROM flashing.
-  - The virtual devices of a blackbird checkout (its emulator), through its tool `opendap emulator` (`emulator/runner/bin/opendap-emulator`, the developer plugin blackbird declares; status as JSON, lifecycle, management link, screen and input).
+  - The virtual devices of a blackbird checkout (its emulator), through its tool `opendap emulator` (`emulator/runner/bin/opendap-emulator`, the developer plugin blackbird declares, which `opendap emulator` finds once that folder is on PATH; the transport runs it by path; status as JSON, lifecycle, management link, screen and input).
 - **No host daemon in v0.** Each invocation talks to the device directly.
 
 ## 4. Installer
@@ -106,6 +106,8 @@ Canonical form first, then the ADB-style shortcut where one exists.
 | `image pull <version>` | | Downloads and verifies a release image |
 | `image flash <file\|version>` | `flash` | Flashes over MaskROM / loader or USB mass storage. Destructive: requires an explicit target and confirmation (type the serial) or `--force` |
 
+`image list`, `image pull` and `image flash` are not built yet. Building an image is a developer command, `image build`, in the `opendap-image` plugin (developer plugins, below); when these user commands are built in, the `image` noun becomes a built-in and forwards `build` to that plugin, since a plugin never shadows a built-in noun.
+
 ### Peripheral hosting (OS-008)
 
 | Command | What it does |
@@ -137,16 +139,17 @@ Canonical form first, then the ADB-style shortcut where one exists.
 
 ### Developer plugins
 
-Package developers build Blackbird OS software on the host and run it on a device, without building images. These commands ship as plugins (`opendap-<tool>`, built from `cli/` with `opendap`), and `opendap <tool>` runs them; their help is in the [command reference](../reference/commands.md).
+Package developers build Blackbird OS software on the host and run it on a device, without building images; derivative makers build their own images. These commands ship as plugins (`opendap-<tool>`, built from `cli/` with `opendap`), and `opendap <tool>` runs them; their help is in the [command reference](../reference/commands.md).
 
 | Command | What it does |
 |---|---|
 | `cross <cargo args…>` | Cross-builds the Cargo workspace in the current directory for aarch64 against the Blackbird OS sysroot and the image's glibc (cargo-zigbuild); `--dry-run` prints the cargo command (`opendap.cross-command/v1`) |
-| `deploy [crate…]` | Cross-builds the workspace's deployable crates (`[package.metadata.opendap.deploy]`: `extension`, `restart`) and installs their binaries on the running device as the development extension `odap-dev-<extension>` (`opendap.deploy/v1`). Target: the virtual T1, or the device `OPENDAP_DEVICE_SSH` names |
+| `deploy [crate…]` | Cross-builds the workspace's deployable crates (`[package.metadata.opendap.deploy]`: `extension`, `restart`) and installs their binaries on the running device as the development extension `opendap-dev-<extension>` (`opendap.deploy/v1`). Target: the virtual T1, or the device `OPENDAP_DEVICE_SSH` names |
 | `dev-key get`, `dev-key create` | The development SSH key that images built for the virtual board accept, host-wide in `$XDG_DATA_HOME/opendap/dev-ssh`: `id_ed25519` and `tree/` (the mkosi extra tree with `root/.ssh/authorized_keys`), a layout other tools read (`opendap.dev-key/v1`) |
+| `image build [PROFILE] [--dir DIR] [--blackbird DIR] [--bsp PATH] [--keep-vm]` | Builds an image definition with mkosi in a Debian build VM (Lima): Blackbird OS's own (a blackbird checkout's `os/image`) or a derivative whose `mkosi.conf` includes it. Each profile's inputs (the board support package, the development key, the fonts) come from the table the blackbird checkout publishes beside its profiles, `os/image/profiles.toml` (`opendap.image-profiles/v1`), and are passed to mkosi, never written into the definition; the development key goes only with the profile's own board support package. The VM is `OPENDAP_BUILD_VM` (default `opendap-build`), created on first use from the definition this plugin ships, with the image definition's folder and the blackbird checkout mounted at their own paths; a folder it lacks is added, and a VM the build started is stopped after it unless `--keep-vm`. It needs no maintainer tool (`opendap.image-build/v1`) |
 | `sysroot get`, `sysroot install --from PATH\|URL [--sha256 HEX]` | The cross-compilation sysroot, in `$OPENDAP_SYSROOT_DIR` or `~/.cache/opendap/sysroot/trixie-arm64` (a case-sensitive volume on macOS). `install` unpacks a sysroot archive; Blackbird OS releases do not publish one yet, so the release lookup is pending and `--from` is required (`opendap.sysroot/v1`) |
 
-Their variables are `OPENDAP_*`: `OPENDAP_SYSROOT_DIR`, `OPENDAP_GLIBC` (default `2.41`, Debian trixie's libc6) and `OPENDAP_DEVICE_SSH`. Each plugin takes the global flags and answers `--schema [path]` with its commands' metadata, which `opendap schema <tool> …` forwards to.
+Their variables are `OPENDAP_*`: `OPENDAP_SYSROOT_DIR`, `OPENDAP_GLIBC` (default `2.41`, Debian trixie's libc6), `OPENDAP_DEVICE_SSH` and `OPENDAP_BUILD_VM`. Each plugin takes the global flags and answers `--schema [path]` with its commands' metadata, which `opendap schema <tool> …` forwards to.
 
 ### Maintainer tools are not CLI commands
 
@@ -157,7 +160,7 @@ What the platform's maintainers use lives in the toolkit repositories, as tools 
 
 | Task | Tool | Repository |
 |---|---|---|
-| Build images (the sysroot archive among them), security check | `odw image`, `odw security-check` | tools `image/` |
+| Build Blackbird OS's own images in the workspace (the sysroot archive among them), security check | `odw image`, `odw security-check` | tools `image/` |
 | Fab packages, mechanical exports | `odw pcb fab`, `mechanical/freecad_export.py` | tools |
 | Verification | in progress | toolkit-verify |
 
@@ -184,7 +187,7 @@ Where §7 decides differently, §7 applies.
 
 - Binaries: `opendap` (front door) and `opendap-<tool>` (plugins). Aliases `dap` and `odap` are symlinks created only when free (§4). Lowercase and kebab-case only.
 - Canonical form: **`opendap <noun> <verb> [subject] [--flags]`** (noun-verb, as in `cf`, `gh` and clig.dev). Nouns are singular: `device`, `target`, `app`, `file`, `service`, `image`, `vm`, `log`, `config`, `context`, `key`, `self`.
-- **Verb vocabulary (closed set):** `list`, `get`, `create`, `update`, `delete`, `install`, `uninstall`, `start`, `stop`, `restart`, `push`, `pull`, `flash`, `boot`, `reboot`, `exec`, `watch`, `wait`, `pair`, `unpair`, `use`, `check`, `fix`, `search`. `get`, never `info` or `show`. `delete`, never `rm` or `remove`. `list`, never `ls`. The short forms exist only as hidden aliases.
+- **Verb vocabulary (closed set):** `list`, `get`, `create`, `update`, `delete`, `install`, `uninstall`, `start`, `stop`, `restart`, `push`, `pull`, `flash`, `boot`, `reboot`, `exec`, `watch`, `wait`, `pair`, `unpair`, `use`, `check`, `fix`, `search`, `build` (`image build`). `get`, never `info` or `show`. `delete`, never `rm` or `remove`. `list`, never `ls`. The short forms exist only as hidden aliases.
 - **ADB-style shortcuts** are documented aliases of canonical commands and never have their own semantics. `opendap shell` → `exec --interactive`. `opendap push`/`pull` → `file push`/`pull`. `opendap logs` → `log watch`. `opendap devices` → `device list`. `opendap flash` → `image flash`. `schema` and `tools` always print the canonical path.
 - The subject is the last positional argument. Containers are flags. `list` takes no positional argument.
 - No prefix abbreviation of subcommands (clig.dev). Unknown flags are errors.

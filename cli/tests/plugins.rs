@@ -40,6 +40,7 @@ fn exe(tool: &str) -> &'static str {
         "deploy" => env!("CARGO_BIN_EXE_opendap-deploy"),
         "dev-key" => env!("CARGO_BIN_EXE_opendap-dev-key"),
         "sysroot" => env!("CARGO_BIN_EXE_opendap-sysroot"),
+        "image" => env!("CARGO_BIN_EXE_opendap-image"),
         _ => unreachable!(),
     }
 }
@@ -85,6 +86,7 @@ fn help_unknown_flags_and_schema_follow_the_contract() {
         ("deploy", vec!["--help"]),
         ("dev-key", vec!["get", "--help"]),
         ("sysroot", vec!["install", "--help"]),
+        ("image", vec!["build", "--help"]),
     ] {
         let out = run(&t, &t.0, tool, &help, &[]);
         assert_eq!(code(&out), Some(0), "{tool} --help");
@@ -302,7 +304,7 @@ fn deploy_plans_per_package_and_refuses_unsafe_names() {
     let ws = workspace(&t);
     let v = json(&run(&t, &ws, "deploy", &["--dry-run", "--json"], &[]));
     assert_eq!(v["schema"], "opendap.deploy/v1");
-    assert_eq!(v["extension"], "odap-dev-system");
+    assert_eq!(v["extension"], "opendap-dev-system");
     assert_eq!(v["crates"], serde_json::json!(["p-a"]));
     assert_eq!(v["restart"], serde_json::json!(["p-a.service"]));
     assert_eq!(
@@ -324,7 +326,7 @@ fn deploy_plans_per_package_and_refuses_unsafe_names() {
         &["--dry-run", "--json", "p-b"],
         &[],
     ));
-    assert_eq!(v["extension"], "odap-dev-board");
+    assert_eq!(v["extension"], "opendap-dev-board");
     let v = json(&run(
         &t,
         &ws,
@@ -361,4 +363,66 @@ fn deploy_plans_per_package_and_refuses_unsafe_names() {
     assert_eq!(code(&out), Some(2));
     assert_eq!(json(&out)["error"]["code"], "deploy.unsafe");
     assert!(!ws.join("target").exists(), "--dry-run built nothing");
+}
+
+#[test]
+fn image_build_plans_a_derivative_through_the_cli_with_a_stand_in_lima() {
+    use std::os::unix::fs::PermissionsExt;
+    let t = Tmp::new("image");
+    t.write("rom/mkosi.conf", "[Include]\nInclude=blackbird/os/image\n");
+    t.write(
+        "rom/blackbird/os/image/profiles.toml",
+        "schema = \"opendap.image-profiles/v1\"\n[profile.oci]\nfonts = \"ui/export/fonts\"\n",
+    );
+    t.write("rom/blackbird/ui/export/fonts/A.otf", "OTTO....");
+    // Lima that knows no VM: the plan creates one; nothing else runs under --dry-run.
+    t.write("bin/limactl", "#!/bin/sh\nexit 0\n");
+    std::fs::set_permissions(
+        t.path("bin/limactl"),
+        std::fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
+    let path = format!(
+        "{}:{}",
+        t.path("bin").display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let env = [("PATH", path.as_str())];
+    let out = run(
+        &t,
+        &t.path("rom"),
+        "image",
+        &["build", "oci", "--dry-run", "--json"],
+        &env,
+    );
+    assert_eq!(
+        code(&out),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let v = json(&out);
+    assert_eq!(v["schema"], "opendap.image-build/v1");
+    assert_eq!(v["vm"], "opendap-build");
+    assert_eq!(v["vm_started"], true);
+    let plan: Vec<&str> = v["plan"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s.as_str().unwrap())
+        .collect();
+    assert!(plan[0].starts_with("limactl create"), "{plan:?}");
+    assert!(
+        plan.iter()
+            .any(|l| l.contains("sudo mkosi -C") && l.contains("--profile=oci"))
+    );
+    let out = run(
+        &t,
+        &t.path("rom"),
+        "image",
+        &["build", "floppy", "--json"],
+        &env,
+    );
+    assert_eq!(code(&out), Some(2));
+    assert_eq!(json(&out)["error"]["code"], "image.profile_unknown");
 }

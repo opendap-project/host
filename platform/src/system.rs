@@ -55,6 +55,14 @@ impl System for HostSystem {
         path.is_file()
     }
 
+    fn list(&self, dir: &Path) -> Vec<PathBuf> {
+        let mut v: Vec<PathBuf> = std::fs::read_dir(dir)
+            .map(|r| r.filter_map(|e| e.ok().map(|e| e.path())).collect())
+            .unwrap_or_default();
+        v.sort();
+        v
+    }
+
     fn run(&self, cmd: &Cmd) -> Result<i32, Error> {
         let mut c = command(cmd);
         if let Some(f) = &cmd.stdin {
