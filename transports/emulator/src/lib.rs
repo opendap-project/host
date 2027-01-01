@@ -1,5 +1,5 @@
 //! Virtual device adapter of the `opendap` CLI: drives the virtual devices of the blackbird
-//! checkout through its documented tool, `odap-vdev` (status as JSON, lifecycle, the management
+//! checkout through its documented tool, `opendap emulator` (status as JSON, lifecycle, the management
 //! link, screen and input), never through its files (RFC 0008). It manages one instance,
 //! `vm:default`, and implements the core's [`VmProvider`], [`VmBackend`], [`ScreenSource`],
 //! [`InputSink`] and [`HardwareBench`] ports, and the [`CheckoutProbe`] for `doctor`. For surfaces
@@ -28,11 +28,11 @@ use opendap_host_platform::require_tool;
 use serde_json::Value;
 
 /// The program that opens SSH sessions to the virtual device, for plans.
-pub const SSH_LAUNCHER: &str = "odap-vdev";
+pub const SSH_LAUNCHER: &str = "opendap emulator";
 
 /// How to get an image when there is none, without any toolkit (rfcs 0009). Released images, and
 /// `opendap image pull` to fetch them, are not published yet.
-pub const IMAGE_HINT: &str = "Put a Blackbird OS disk image at ~/.local/share/opendap/images/blackbird-os-disk.raw, or point ODAP_IMAGE at one.";
+pub const IMAGE_HINT: &str = "Put a Blackbird OS disk image at ~/.local/share/opendap/images/blackbird-os-disk.raw, or point OPENDAP_IMAGE at one.";
 
 /// Last lines of a log file, for error details.
 pub fn tail(path: &Path, lines: usize) -> String {
@@ -83,19 +83,19 @@ impl VirtualDevice {
     }
 
     pub fn tool(&self) -> PathBuf {
-        self.vd_dir.join("bin/odap-vdev")
+        self.vd_dir.join("runner/bin/opendap-emulator")
     }
 
     fn run(&self, args: &[&str]) -> Result<Output, Error> {
-        require_tool("python3", "runs odap-vdev")?;
+        require_tool("python3", "runs opendap emulator")?;
         Command::new(self.tool())
             .args(args)
             .stdin(Stdio::null())
             .output()
-            .map_err(|e| Error::new(&codes::HOST_IO, format!("cannot run odap-vdev: {e}")))
+            .map_err(|e| Error::new(&codes::HOST_IO, format!("cannot run opendap emulator: {e}")))
     }
 
-    /// `odap-vdev status --json`, the documented state and endpoints.
+    /// `opendap emulator status --json`, the documented state and endpoints.
     pub fn status(&self) -> Value {
         self.run(&["status", "--json"])
             .ok()
@@ -120,7 +120,7 @@ impl VirtualDevice {
             .unwrap_or(2222)
     }
 
-    /// `odap-vdev ssh --`, without the remote command. Feed it to `opendap_host_transports_ssh::SshExec`.
+    /// `opendap emulator ssh --`, without the remote command. Feed it to `opendap_host_transports_ssh::SshExec`.
     pub fn ssh_command(&self) -> Command {
         let mut c = Command::new(self.tool());
         c.args(["ssh", "--"]);
@@ -134,13 +134,13 @@ impl VirtualDevice {
         } else {
             let err = String::from_utf8_lossy(&out.stderr);
             let last = err.lines().last().unwrap_or("no output").trim().to_string();
-            // odap-vdev exits 2 on a usage or data error: a role or pixel the device does not have.
+            // opendap emulator exits 2 on a usage or data error: a role or pixel the device does not have.
             let code = if out.status.code() == Some(2) {
                 &codes::INPUT_INVALID
             } else {
                 &codes::TRANSPORT_QMP_FAILED
             };
-            Err(Error::new(code, last).details(serde_json::json!({ "command": format!("odap-vdev {}", args.join(" ")), "stderr": err })))
+            Err(Error::new(code, last).details(serde_json::json!({ "command": format!("opendap emulator {}", args.join(" ")), "stderr": err })))
         }
     }
 
@@ -205,12 +205,12 @@ impl VirtualDevice {
         a.iter().map(|s| s.to_string()).collect()
     }
 
-    /// `odap-vdev hw --json` (`blackbird.emulator-hardware/v1`) as the model has it.
+    /// `opendap emulator hw --json` (`blackbird.emulator-hardware/v1`) as the model has it.
     fn parse_hardware(target: &Transport, v: &Value) -> Result<HardwareState, Error> {
         if v["schema"] != "blackbird.emulator-hardware/v1" {
             return Err(Error::new(
                 &codes::TRANSPORT_QMP_FAILED,
-                "odap-vdev hw: not a blackbird.emulator-hardware/v1 document",
+                "opendap emulator hw: not a blackbird.emulator-hardware/v1 document",
             ));
         }
         let usb: Vec<&str> = v["usb"]
@@ -327,7 +327,7 @@ impl VmBackend for VirtualDevice {
         if !out.status.success() || self.pid().is_none() {
             let st = self.status();
             return Err(
-                Error::new(&codes::VM_START_FAILED, "odap-vdev start failed").details(
+                Error::new(&codes::VM_START_FAILED, "opendap emulator start failed").details(
                     serde_json::json!({
                         "stderr": String::from_utf8_lossy(&out.stderr),
                         "qemu_log": tail(Path::new(&Self::status_str(&st, &["qemu_log"])), 20),
@@ -359,7 +359,7 @@ impl VmBackend for VirtualDevice {
 
 impl ScreenSource for VirtualDevice {
     fn describe(&self, target: &Transport, path: &str) -> String {
-        format!("odap-vdev screen capture of {target} to {path}")
+        format!("opendap emulator screen capture of {target} to {path}")
     }
 
     fn capture_png(&self, path: &str) -> Result<Vec<u8>, Error> {
@@ -371,7 +371,7 @@ impl ScreenSource for VirtualDevice {
 
 impl InputSink for VirtualDevice {
     fn describe(&self, event: &InputEvent) -> String {
-        format!("odap-vdev {}", Self::input_args(event).join(" "))
+        format!("opendap emulator {}", Self::input_args(event).join(" "))
     }
 
     fn send(&self, event: &InputEvent) -> Result<(), Error> {
@@ -383,13 +383,17 @@ impl InputSink for VirtualDevice {
 
 impl HardwareBench for VirtualDevice {
     fn describe(&self, change: &HardwareChange) -> String {
-        format!("odap-vdev {}", Self::hardware_args(change).join(" "))
+        format!("opendap emulator {}", Self::hardware_args(change).join(" "))
     }
 
     fn hardware(&self, target: &Transport) -> Result<HardwareState, Error> {
         let out = self.checked(&["hw", "--json"])?;
-        let v: Value = serde_json::from_str(&out)
-            .map_err(|e| Error::new(&codes::TRANSPORT_QMP_FAILED, format!("odap-vdev hw: {e}")))?;
+        let v: Value = serde_json::from_str(&out).map_err(|e| {
+            Error::new(
+                &codes::TRANSPORT_QMP_FAILED,
+                format!("opendap emulator hw: {e}"),
+            )
+        })?;
         Self::parse_hardware(target, &v)
     }
 
@@ -473,7 +477,7 @@ fn checkout_findings(vm: &VirtualDevice) -> Vec<Finding> {
             Status::Error,
             format!("{} is missing", key.display()),
             Some(Fix::describe(
-                "Point ODAP_DEV_KEY at a key the image trusts. Device pairing (opendap device pair, not built yet) will add yours to any image.",
+                "Point OPENDAP_DEV_KEY at a key the image trusts. Device pairing (opendap device pair, not built yet) will add yours to any image.",
             )),
         ),
     });
@@ -521,12 +525,12 @@ mod tests {
         }
     }
 
-    /// A blackbird checkout whose odap-vdev reports a stopped device with no image.
+    /// A blackbird checkout whose opendap emulator reports a stopped device with no image.
     fn checkout(name: &str) -> (Tmp, VirtualDevice) {
         let p = std::env::temp_dir().join(format!("opendap-vm-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&p);
-        std::fs::create_dir_all(p.join("bin")).unwrap();
-        let tool = p.join("bin/odap-vdev");
+        std::fs::create_dir_all(p.join("runner/bin")).unwrap();
+        let tool = p.join("runner/bin/opendap-emulator");
         std::fs::write(
             &tool,
             "#!/bin/sh\n[ \"$1 $2\" = \"status --json\" ] && echo '{\"state\":\"stopped\",\"pid\":null,\"endpoints\":{\"ssh\":\"127.0.0.1:2299\",\"vnc\":\"127.0.0.1:5999\",\"qmp\":\"/tmp/none.sock\"},\"image\":{\"path\":\"/nonexistent.raw\",\"present\":false},\"dev_key\":\"/nonexistent/key\",\"console_log\":\"/tmp/none.log\",\"qemu_log\":\"/tmp/none.log\"}'\n[ \"$1 $2\" = \"hw --json\" ] && echo '{\"schema\":\"blackbird.emulator-hardware/v1\",\"sd\":true,\"usb\":[\"usbaudio\",\"other\"],\"charger\":false,\"battery\":64}'\nexit 0\n",
@@ -560,11 +564,11 @@ mod tests {
         };
         assert_eq!(
             InputSink::describe(&vm, &key),
-            "odap-vdev input press volume-up --hold 100"
+            "opendap emulator input press volume-up --hold 100"
         );
         assert_eq!(
             InputSink::describe(&vm, &InputEvent::Tap { x: 1, y: 2 }),
-            "odap-vdev input tap 1 2"
+            "opendap emulator input tap 1 2"
         );
     }
 
@@ -584,11 +588,11 @@ mod tests {
         };
         assert_eq!(
             HardwareBench::describe(&vm, &plug),
-            "odap-vdev usb plug storage"
+            "opendap emulator usb plug storage"
         );
         assert_eq!(
             InputSink::describe(&vm, &InputEvent::KeyDown { role: Role::Main }),
-            "odap-vdev input key main down"
+            "opendap emulator input key main down"
         );
     }
 

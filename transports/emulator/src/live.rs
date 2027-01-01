@@ -1,10 +1,10 @@
 //! The controls of a virtual device in real time: a QMP session of its own (QEMU's documented
 //! monitor protocol), held open, so a key goes down when a finger does and up when it lifts,
 //! without starting a process per event. For surfaces that follow a hand, such as the simulator
-//! window; one-off events go through `odap-vdev` ([`crate::VirtualDevice`]).
+//! window; one-off events go through `opendap emulator` ([`crate::VirtualDevice`]).
 //!
-//! The socket is one `odap-vdev` opened for this surface (a QMP socket serves one client at a
-//! time), and the roles' QEMU key codes come from `odap-vdev frame` (its `controls`).
+//! The socket is one `opendap emulator` opened for this surface (a QMP socket serves one client at a
+//! time), and the roles' QEMU key codes come from `opendap emulator frame` (its `controls`).
 
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;

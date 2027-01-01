@@ -1,4 +1,4 @@
-//! Locating the emulator that runs virtual devices (`bin/odap-vdev`): the `emulator/` folder of the
+//! Locating the emulator that runs virtual devices (`runner/bin/opendap-emulator`): the `emulator/` folder of the
 //! `blackbird` root (RFC 0017), under `$ODAP_BLACKBIRD_DIR`, else under the workspace's `blackbird`
 //! row in `repos.tsv` above the current directory (RFC 0008). The old `virtual-devices` variable and
 //! row are not read any more (HL-91). Never a guessed relative path.
@@ -16,7 +16,7 @@ pub const VD_ROOT: (&str, &str) = ("blackbird", "emulator");
 
 /// A directory is an emulator when it has the tool.
 pub fn is_vd_checkout(dir: &Path) -> bool {
-    dir.join("bin/odap-vdev").is_file()
+    dir.join("runner/bin/opendap-emulator").is_file()
 }
 
 /// The `emulator/` folder of `$ODAP_BLACKBIRD_DIR` when set (it must have the tool), otherwise of the
@@ -30,7 +30,9 @@ pub fn find_vd_checkout(env_value: Option<&str>, cwd: &Path) -> Result<PathBuf, 
         } else {
             Err(Error::new(
                 &codes::WORKSPACE_NOT_FOUND,
-                format!("{VD_DIR_VAR}={v} has no emulator (no emulator/bin/odap-vdev)"),
+                format!(
+                    "{VD_DIR_VAR}={v} has no emulator (no emulator/runner/bin/opendap-emulator)"
+                ),
             )
             .hint(format!(
                 "Point {VD_DIR_VAR} at the blackbird repository, or unset it."
@@ -82,11 +84,19 @@ mod tests {
     #[test]
     fn ignores_the_old_virtual_devices_row_and_takes_the_variable_s_emulator() {
         let root = std::env::temp_dir().join(format!("opendap-ws-{}", std::process::id()));
-        std::fs::create_dir_all(root.join("public/virtual-devices/bin")).unwrap();
-        std::fs::create_dir_all(root.join("elsewhere/emulator/bin")).unwrap();
+        std::fs::create_dir_all(root.join("public/virtual-devices/runner/bin")).unwrap();
+        std::fs::create_dir_all(root.join("elsewhere/emulator/runner/bin")).unwrap();
         std::fs::create_dir_all(root.join("public/cli/x")).unwrap();
-        std::fs::write(root.join("public/virtual-devices/bin/odap-vdev"), "").unwrap();
-        std::fs::write(root.join("elsewhere/emulator/bin/odap-vdev"), "").unwrap();
+        std::fs::write(
+            root.join("public/virtual-devices/runner/bin/opendap-emulator"),
+            "",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("elsewhere/emulator/runner/bin/opendap-emulator"),
+            "",
+        )
+        .unwrap();
         std::fs::write(
             root.join("repos.tsv"),
             "path\trepository\npublic/virtual-devices\topendap-project/virtual-devices\n",
@@ -103,9 +113,13 @@ mod tests {
     #[test]
     fn finds_the_emulator_folder_of_the_blackbird_root() {
         let root = std::env::temp_dir().join(format!("opendap-ws-bb-{}", std::process::id()));
-        std::fs::create_dir_all(root.join("public/blackbird/emulator/bin")).unwrap();
+        std::fs::create_dir_all(root.join("public/blackbird/emulator/runner/bin")).unwrap();
         std::fs::create_dir_all(root.join("public/host/x")).unwrap();
-        std::fs::write(root.join("public/blackbird/emulator/bin/odap-vdev"), "").unwrap();
+        std::fs::write(
+            root.join("public/blackbird/emulator/runner/bin/opendap-emulator"),
+            "",
+        )
+        .unwrap();
         std::fs::write(
             root.join("repos.tsv"),
             "path\trepository\npublic/blackbird\topendap-project/blackbird\n",

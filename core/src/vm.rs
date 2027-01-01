@@ -235,19 +235,19 @@ mod tests {
         assert_eq!(
             steps,
             [
-                "/vd/bin/odap-vdev start",
+                "/vd/runner/bin/opendap-emulator start",
                 "wait until SSH answers on 127.0.0.1:2222 (up to 180s)"
             ]
         );
         let steps = plan(start(&p, "default", opts(true, true), &clock, &|_| {}).unwrap());
-        assert_eq!(steps, ["/vd/bin/odap-vdev start"]);
+        assert_eq!(steps, ["/vd/runner/bin/opendap-emulator start"]);
         assert!(plan(stop(&p, "default", true, &clock).unwrap()).is_empty());
 
         let p = FakeProvider::running();
         assert!(plan(start(&p, "default", opts(false, true), &clock, &|_| {}).unwrap()).is_empty());
         assert_eq!(
             plan(stop(&p, "default", true, &clock).unwrap()),
-            ["/vd/bin/odap-vdev stop"]
+            ["/vd/runner/bin/opendap-emulator stop"]
         );
         assert_eq!(
             p.vm.launches.get() + p.vm.stops.get(),

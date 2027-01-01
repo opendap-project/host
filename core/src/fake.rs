@@ -109,10 +109,10 @@ impl VmBackend for FakeVm {
         "put an image in place".into()
     }
     fn start_command(&self) -> String {
-        "/vd/bin/odap-vdev start".into()
+        "/vd/runner/bin/opendap-emulator start".into()
     }
     fn stop_command(&self) -> String {
-        "/vd/bin/odap-vdev stop".into()
+        "/vd/runner/bin/opendap-emulator stop".into()
     }
     fn launch(&self) -> Result<(), Error> {
         self.launches.set(self.launches.get() + 1);

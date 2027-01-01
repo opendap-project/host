@@ -123,7 +123,7 @@ fn run_builds_stages_and_sends_the_extension() {
     sys.file("/w/target/aarch64-unknown-linux-gnu/release/d", "D");
     let p = plan(&workspace(), &[], "system", true).unwrap();
     let c = cross::plan(&build_args(&p), Path::new("/s"), "2.41", None).unwrap();
-    let remote = names(&["odap-vdev", "ssh", "--"]);
+    let remote = names(&["opendap emulator", "ssh", "--"]);
     run(&sys, &p, &c, Path::new("/w/target"), &remote).unwrap();
     let ran = sys.ran.borrow();
     assert_eq!(ran.len(), 3);
@@ -132,7 +132,7 @@ fn run_builds_stages_and_sends_the_extension() {
         ran[1].env,
         [("COPYFILE_DISABLE".to_string(), "1".to_string())]
     );
-    assert_eq!(ran[2].program, "odap-vdev");
+    assert_eq!(ran[2].program, "opendap emulator");
     assert_eq!(
         ran[2].stdin.as_deref(),
         Some(Path::new("/tmp/opendap-test/extension.tar"))

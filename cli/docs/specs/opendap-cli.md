@@ -32,7 +32,7 @@ The full conventions are in [Appendix A](#appendix-a-shared-conventions): gramma
   - SSH, over the network or over USB networking from the main USB-C in gadget mode.
   - Serial console, over the same USB-C path (BRD-039).
   - rockusb, for MaskROM flashing.
-  - The virtual devices of a blackbird checkout (its emulator), through its tool `odap-vdev` (status as JSON, lifecycle, management link, screen and input).
+  - The virtual devices of a blackbird checkout (its emulator), through its tool `opendap emulator` (`emulator/runner/bin/opendap-emulator`, the developer plugin blackbird declares; status as JSON, lifecycle, management link, screen and input).
 - **No host daemon in v0.** Each invocation talks to the device directly.
 
 ## 4. Installer
@@ -161,7 +161,7 @@ What the platform's maintainers use lives in the toolkit repositories, as tools 
 | Fab packages, mechanical exports | `odw pcb fab`, `mechanical/freecad_export.py` | tools |
 | Verification | in progress | toolkit-verify |
 
-Virtual devices are run by the emulator's `odap-vdev` (blackbird `emulator/`); the CLI targets its devices as `vm:<name>`.
+Virtual devices are run by the emulator's `opendap emulator` (blackbird `emulator/`); the CLI targets its devices as `vm:<name>`.
 
 ## 6. Release
 

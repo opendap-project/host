@@ -71,13 +71,13 @@ codes! {
         "Run `opendap vm start` (it waits for the boot to finish).");
     VM_IMAGE_MISSING = ("vm.image_missing", exit::PRECONDITION, true,
         "The virtual device's image has not been built, or is being rebuilt.",
-        "Put a Blackbird OS disk image at ~/.local/share/opendap/images/blackbird-os-disk.raw or set ODAP_IMAGE; or wait for a rebuild to finish.");
+        "Put a Blackbird OS disk image at ~/.local/share/opendap/images/blackbird-os-disk.raw or set OPENDAP_IMAGE; or wait for a rebuild to finish.");
     VM_START_FAILED = ("vm.start_failed", exit::FAILURE, true,
         "QEMU did not start.",
-        "Run `odap-vdev status` for its QEMU log, and `opendap doctor`.");
+        "Run `opendap emulator status` for its QEMU log, and `opendap doctor`.");
     VM_BOOT_TIMEOUT = ("vm.boot_timeout", exit::TIMEOUT, true,
         "The virtual device started but SSH did not answer in time.",
-        "Check the console log (`odap-vdev status`), or retry with a longer --wait-timeout.");
+        "Check the console log (`opendap emulator status`), or retry with a longer --wait-timeout.");
     VM_STOP_TIMEOUT = ("vm.stop_timeout", exit::TIMEOUT, true,
         "QEMU did not exit in time after the stop request.",
         "Retry `opendap vm stop`.");

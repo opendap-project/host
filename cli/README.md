@@ -64,9 +64,9 @@ opendap vm stop
 
 ### Virtual T1 backend
 
-Virtual devices run from the emulator, the `emulator/` folder of a blackbird checkout, through its tool `odap-vdev` (status as JSON, lifecycle, management link, screen and input). The CLI finds it under `$ODAP_BLACKBIRD_DIR`, or under the workspace's `blackbird` row in `repos.tsv` above the current directory.
+Virtual devices run from the emulator, the `emulator/` folder of a blackbird checkout, through its tool `opendap emulator` (`emulator/runner/bin/opendap-emulator`, the developer plugin blackbird declares; status as JSON, lifecycle, management link, screen and input). The CLI finds it under `$ODAP_BLACKBIRD_DIR`, or under the workspace's `blackbird` row in `repos.tsv` above the current directory.
 
-The emulator takes the image from `ODAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-disk.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
+The emulator takes the image from `OPENDAP_IMAGE`, else from a blackbird checkout's image build when there is one, else from `~/.local/share/opendap/images/blackbird-os-disk.raw`, where released images will go (through `opendap image pull`, not built yet). `opendap` needs no toolkit for any of this (RFC 0009). While the image is missing, `doctor` reports it and `vm start` fails with `vm.image_missing`.
 
 ### Developer plugins
 
@@ -103,7 +103,7 @@ Project templates for developers (a HAT, a distribution based on Blackbird OS) a
 |---|---|---|---|
 | `opendap-host-model` | `model/` | Domain model | Types and schema IDs: devices, targets, virtual T1 instances, exec results, captures, input events, findings, error codes and errors as data |
 | `opendap-host-core` | `core/` | Application core | Use cases (resolve a target, list devices, list, get, start and stop the virtual T1, exec, capture the screen, send input, doctor) written against ports: `VmProvider`, `VmBackend`, `DeviceTransport`, `ScreenSource`, `InputSink`, `HostProbe`, `Clock`. The `contract` feature exposes one test suite per port |
-| `opendap-host-transports-emulator` | `transports/emulator/` | Adapter | Virtual devices through the emulator's `odap-vdev` (blackbird `emulator/`), discovery of its checkout, and their `doctor` checks |
+| `opendap-host-transports-emulator` | `transports/emulator/` | Adapter | Virtual devices through the emulator's `opendap emulator` (blackbird `emulator/`), discovery of its checkout, and their `doctor` checks |
 | `opendap-host-transports-ssh` | `transports/ssh/` | Adapter | Commands over SSH, each argument quoted for the remote shell |
 | `opendap-host-platform` | `platform/` | Adapter | Program lookup, the system clock, the host's `doctor` checks (platform, programs, QEMU), and programs and files for the developer workflow (`HostSystem`) |
 | `opendap-host-develop` | `develop/` | Application core | The developer workflow, written against one port to the host (`System`): cross-builds against the sysroot, the sysroot's install from an archive, the development key, deploy plans and runs |
